@@ -1,4 +1,4 @@
-name: Evercore Dogs Strategy Runner & Issue Reporter
+name: Evercore Dogs Strategy Runner & Data Publisher
 
 on:
   schedule:
@@ -9,8 +9,8 @@ jobs:
   run-screener:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      issues: write      # Grants permission to automatically post GitHub Issues
+      contents: write    # Grants permission to commit data.json back to repo
+      issues: write      # Grants permission to post GitHub Issues
 
     steps:
       - name: Checkout Code
@@ -26,9 +26,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Dynamic Strategy & Post Report Issue
+      - name: Fetch Live Market Data & Export data.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          python evercore_dogs_app.py --top-x 10 --reinvest-target NVDA --post-issue
+          python evercore_dogs_app.py --top-x 10 --reinvest-target NVDA --export-json data.json --post-issue
+
+      - name: Commit and Push Updated data.json to GitHub Pages
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git commit -m "auto: update live market data.json [skip ci]" || exit 0
+          git push
