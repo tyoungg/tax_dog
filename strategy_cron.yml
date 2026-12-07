@@ -1,0 +1,34 @@
+name: Evercore Dogs Strategy Runner & Issue Reporter
+
+on:
+  schedule:
+    - cron: '0 14 * * 1' # Runs automatically every Monday at 14:00 UTC
+  workflow_dispatch:     # Enables manual 'Run workflow' button in GitHub
+
+jobs:
+  run-screener:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write      # Grants permission to automatically post GitHub Issues
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Dynamic Strategy & Post Report Issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python evercore_dogs_app.py --top-x 10 --reinvest-target NVDA --post-issue
