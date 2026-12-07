@@ -3,2691 +3,642 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="artifact-type" content="dashboard">
-  <meta name="design-style" content="charter">
-  <title>Evercore Tax-Loss Harvesting &amp; High-Cap Dogs of the Dow Screener</title>
+  <title>Evercore Tax-Loss Harvesting & High-Cap Dogs Strategy Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: light;
-
-      /* Page and surfaces */
       --background: #f7f4ec;
-      --surface-container-low: #fffdf8;
-      --surface-container: #ece5d4;
-      --surface-container-high: #e3dac4;
-
-      /* Ink */
+      --surface-low: #fffdf8;
+      --surface-mid: #ece5d4;
+      --surface-high: #e3dac4;
       --on-surface: #1c1f26;
       --on-surface-variant: #4f5360;
-
-      /* Rules */
       --outline: #b08d57;
       --outline-variant: #d9cfb8;
-
-      /* Accents */
       --primary: #14213d;
       --on-primary: #f7f4ec;
-      --primary-container: #e3e6ee;
-      --on-primary-container: #14213d;
       --secondary: #2d5a4a;
       --tertiary: #8a6a35;
       --error: #9b2c2c;
-      --on-error: #f7f4ec;
-
-      /* Derived Charter semantic washes */
-      --brass-on-navy: color-mix(in srgb, var(--outline) 75%, var(--on-primary));
-      --lede-on-navy: color-mix(in srgb, var(--on-primary) 78%, var(--primary));
-      --positive-wash: color-mix(in srgb, var(--secondary) 11%, var(--surface-container-low));
-      --warning-wash: color-mix(in srgb, var(--tertiary) 12%, var(--surface-container-low));
-      --error-wash: color-mix(in srgb, var(--error) 10%, var(--surface-container-low));
-      --navy-wash: color-mix(in srgb, var(--primary) 8%, var(--surface-container-low));
-
-      /* Data series */
-      --data-1: #14213d;
-      --data-2: #8a6a35;
-      --data-3: #2d5a4a;
-      --data-4: #5b7aa0;
-      --data-context: #c2bba9;
-
-      /* Fonts */
       --font-headline: 'Libre Caslon Text', serif;
       --font-body: 'Inter', sans-serif;
-      --font-label: 'Inter', sans-serif;
-
-      /* Shape */
-      --rounded: 0.125rem;
-      --rounded-lg: 0.125rem;
-      --rounded-full: 0.125rem;
-
-      /* Style effects */
-      --brass-rule: 2px solid var(--outline);
-      --brass-thick: 3px solid var(--outline);
-      --hairline: 1px solid var(--outline-variant);
-      --leaf-underline: 0 1px 0 var(--outline-variant);
-
-      /* Shared tokens */
-      --positive: #2d5a4a;
-      --warning: #8a6a35;
-      --focus: #14213d;
-
-      /* Type scale (Dashboard) */
-      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
-      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
-      --label-size: 0.75rem;
-
-      /* Spacing scale (4pt base) */
-      --space-xs: 0.25rem;
-      --space-sm: 0.5rem;
-      --space-md: 1rem;
-      --space-lg: 1.5rem;
-      --space-xl: 2.5rem;
-      --space-2xl: 4rem;
-
-      /* Motion */
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-      --dur-micro: 120ms;
-      --dur-short: 220ms;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      overflow-x: clip;
+    body {
       margin: 0;
       padding: 0;
       background: var(--background);
       color: var(--on-surface);
       font-family: var(--font-body);
-      font-size: var(--body-size);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
+      font-size: 0.9375rem;
+      line-height: 1.5;
     }
 
-    header { position: static !important; }
-
-    /* Focus rings */
-    :focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    /* Full-width Charter Navy Title Band */
     .title-band {
       background: var(--primary);
       color: var(--on-primary);
-      border-bottom: var(--brass-thick);
-      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+      border-bottom: 3px solid var(--outline);
+      padding: 2.5rem 1.5rem 1.5rem;
     }
     .title-band-inner {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--space-lg);
-      align-items: end;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
     }
     .kicker {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
+      font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--brass-on-navy);
-      margin-bottom: var(--space-sm);
+      color: #d4af37;
+      margin-bottom: 0.5rem;
     }
     .title-band h1 {
       font-family: var(--font-headline);
+      font-size: 2.25rem;
+      margin: 0 0 0.5rem 0;
       font-weight: 400;
-      font-size: var(--display-size);
-      line-height: 1.12;
-      letter-spacing: -0.01em;
-      color: var(--on-primary);
+    }
+    .title-band p {
       margin: 0;
-      padding-bottom: var(--space-sm);
-      border-bottom: 1px solid var(--outline);
-    }
-    .title-band .lede {
-      font-size: var(--body-size);
-      color: var(--lede-on-navy);
-      margin: var(--space-sm) 0 0;
-      max-width: 65ch;
-      line-height: 1.55;
-    }
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-      align-items: center;
-      justify-content: flex-end;
+      color: #e3dac4;
+      max-width: 800px;
+      font-size: 0.95rem;
     }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-xs);
-      min-height: 44px;
-      padding: var(--space-sm) var(--space-md);
-      font-family: var(--font-label);
-      font-size: 0.8125rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      border-radius: var(--rounded);
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: var(--on-primary);
-      border-color: var(--primary);
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
-    }
-    .btn-secondary {
-      background: transparent;
-      color: var(--primary);
-      border-color: var(--primary);
-    }
-    .btn-secondary:hover:not(:disabled) {
-      background: var(--primary-container);
-    }
-    .btn-on-navy {
-      background: transparent;
-      color: var(--on-primary);
-      border-color: var(--brass-on-navy);
-    }
-    .btn-on-navy:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--on-primary) 12%, var(--primary));
-    }
-    .btn-on-navy-solid {
-      background: var(--surface-container-low);
-      color: var(--primary);
-      border-color: var(--surface-container-low);
-    }
-    .btn-on-navy-solid:hover:not(:disabled) {
-      background: var(--surface-container);
-    }
-    .btn-sm {
-      min-height: 36px;
-      padding: var(--space-xs) var(--space-sm);
-      font-size: var(--label-size);
+    .container {
+      max-width: 1280px;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem;
     }
 
-    /* Main Layout Grid */
-    .page-grid {
-      display: grid;
-      gap: var(--space-lg);
-      padding: var(--space-lg);
-      max-width: 1240px;
-      margin: 0 auto;
-      overflow: hidden;
-    }
-    .page-grid * { min-width: 0; }
-
-    /* KPI Summary Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-md);
-    }
-    .figure-card {
-      background: var(--surface-container-low);
-      border-top: var(--brass-rule);
-      box-shadow: var(--leaf-underline);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-md) var(--space-lg);
-      transition: transform var(--dur-short) var(--ease-out);
-    }
-    .figure-label {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      font-weight: 600;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--on-surface-variant);
-      margin-bottom: var(--space-xs);
-    }
-    .figure-value {
-      font-family: var(--font-headline);
-      font-weight: 400;
-      font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
-      line-height: 1.15;
-      font-variant-numeric: tabular-nums lining-nums;
-      color: var(--on-surface);
-    }
-    .figure-value.is-negative { color: var(--error); }
-    .figure-value.is-positive { color: var(--secondary); }
-    .figure-delta {
-      font-family: var(--font-body);
-      font-size: 0.8125rem;
-      font-weight: 500;
-      color: var(--tertiary);
-      margin-top: var(--space-xs);
-      font-variant-numeric: tabular-nums;
-    }
-    .figure-delta.is-positive { color: var(--secondary); }
-
-    /* Section Headers */
-    .section-head {
-      border-top: var(--brass-rule);
-      border-bottom: var(--hairline);
-      padding: var(--space-md) 0 var(--space-sm);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-sm);
-    }
-    .section-head h2 {
-      font-family: var(--font-headline);
-      font-weight: 400;
-      font-size: var(--headline-size);
-      line-height: 1.2;
-      color: var(--on-surface);
-      margin: 0;
-    }
-    .section-meta {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--on-surface-variant);
-    }
-
-    /* Control Deck */
     .controls-panel {
-      background: var(--surface-container-low);
-      border-top: var(--brass-rule);
-      box-shadow: var(--leaf-underline);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-lg);
-      display: grid;
-      gap: var(--space-lg);
-    }
-    .control-row-top {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-md);
-      align-items: end;
-    }
-    .control-group {
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 4px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
       display: flex;
-      flex-direction: column;
-      gap: var(--space-xs);
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
     }
-    .control-label {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .btn-label {
+      font-size: 0.8125rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--on-surface-variant);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-xs);
+      margin-right: 0.5rem;
     }
-    .control-label-val {
-      color: var(--primary);
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-    }
-
-    /* Segmented Toggles */
-    .seg-group {
-      display: flex;
-      flex-wrap: wrap;
+    .btn {
+      background: var(--surface-mid);
       border: 1px solid var(--outline-variant);
-      border-radius: var(--rounded);
-      background: var(--background);
-      overflow: hidden;
-    }
-    .seg-btn {
-      flex: 1 1 auto;
-      min-height: 44px;
-      padding: var(--space-xs) var(--space-sm);
-      border: none;
-      border-right: var(--hairline);
-      background: transparent;
-      color: var(--on-surface-variant);
-      font-family: var(--font-label);
+      color: var(--on-surface);
+      padding: 0.5rem 0.875rem;
       font-size: 0.8125rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
-      white-space: nowrap;
-    }
-    .seg-btn:last-child { border-right: none; }
-    .seg-btn:hover { background: var(--surface-container); color: var(--on-surface); }
-    .seg-btn.active {
-      background: var(--primary);
-      color: var(--on-primary);
       font-weight: 600;
-    }
-
-    /* Inputs & Selects */
-    input[type="text"],
-    input[type="number"],
-    select {
-      width: 100%;
-      min-height: 44px;
-      padding: var(--space-sm) var(--space-md);
-      background: var(--surface-container-low);
-      color: var(--on-surface);
-      border: 1px solid var(--outline-variant);
-      border-radius: var(--rounded);
-      font-family: var(--font-body);
-      font-size: var(--body-size);
-      font-variant-numeric: tabular-nums;
-      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
-    }
-    select {
-      padding-right: var(--space-xl);
-    }
-    input[type="text"]:focus,
-    input[type="number"]:focus,
-    select:focus {
-      border-color: var(--primary);
-      outline: 2px solid var(--focus);
-      outline-offset: 1px;
-    }
-
-    /* Threshold Sliders Grid */
-    .sliders-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-md);
-      padding-top: var(--space-md);
-      border-top: var(--hairline);
-    }
-    .slider-pair {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 84px;
-      gap: var(--space-sm);
-      align-items: center;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
       cursor: pointer;
-      min-height: 44px;
+      border-radius: 3px;
+      transition: all 0.15s ease;
     }
-    .slider-num {
-      min-height: 38px !important;
-      padding: var(--space-xs) var(--space-sm) !important;
-      text-align: right;
-      font-size: 0.875rem !important;
-    }
-
-    /* Search & Tax Row */
-    .search-tax-row {
-      display: grid;
-      grid-template-columns: 1.5fr 1.1fr 0.8fr 0.8fr 1fr;
-      gap: var(--space-md);
-      padding-top: var(--space-md);
-      border-top: var(--hairline);
-      align-items: end;
-    }
-    .search-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .search-box input {
-      padding-right: var(--space-xl);
-    }
-    .search-clear {
-      position: absolute;
-      right: var(--space-xs);
-      background: transparent;
-      border: none;
-      color: var(--on-surface-variant);
-      cursor: pointer;
-      min-width: 36px;
-      min-height: 36px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: var(--rounded);
-    }
-    .search-clear:hover {
-      background: var(--surface-container);
-      color: var(--on-surface);
-    }
-
-    /* Presets & Rule Strip */
-    .presets-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-sm);
-      padding-top: var(--space-md);
-      border-top: var(--hairline);
-    }
-    .preset-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-      align-items: center;
-    }
-    .preset-btn {
-      min-height: 36px;
-      padding: var(--space-xs) var(--space-sm);
-      background: var(--surface-container);
-      color: var(--on-surface);
-      border: 1px solid var(--outline-variant);
-      border-radius: var(--rounded);
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-    .preset-btn:hover {
-      background: var(--surface-container-high);
+    .btn:hover {
+      background: var(--surface-high);
       border-color: var(--outline);
     }
-    .rule-note {
-      font-size: 0.8125rem;
-      color: var(--on-surface-variant);
+    .btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
     }
 
-    /* Charts Row */
-    .viz-grid {
-      display: grid;
-      grid-template-columns: 7fr 5fr;
-      gap: var(--space-lg);
-      align-items: stretch;
+    .search-input {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: 3px;
+      font-size: 0.875rem;
+      width: 240px;
+      background: #fff;
     }
-    .chart-card {
-      background: var(--surface-container-low);
-      border-top: var(--brass-rule);
-      box-shadow: var(--leaf-underline);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-md) var(--space-lg);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-sm);
-    }
-    .chart-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-sm);
-      padding-bottom: var(--space-sm);
-      border-bottom: var(--hairline);
-    }
-    .chart-header h3 {
-      font-family: var(--font-headline);
-      font-weight: 400;
-      font-size: var(--subhead-size);
-      margin: 0;
-      color: var(--on-surface);
-    }
-    .chart-sub {
-      font-size: 0.8125rem;
-      color: var(--on-surface-variant);
-      margin: 0;
-    }
-    .chart-wrap {
-      position: relative;
-      width: 100%;
-      min-height: 340px;
-      height: 340px;
-    }
-    .chart-legend-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-md);
-      font-size: var(--label-size);
-      color: var(--on-surface-variant);
-      padding-top: var(--space-xs);
-    }
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-xs);
-    }
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: var(--rounded);
-      display: inline-block;
-    }
-    .swatch-dual { background: var(--data-2); }
-    .swatch-dog { background: var(--data-1); }
-    .swatch-tlh { background: var(--error); }
-    .swatch-mon { background: var(--data-context); }
 
-    /* Table Panel */
-    .table-card {
-      background: var(--surface-container-low);
-      border-top: var(--brass-rule);
-      box-shadow: var(--leaf-underline);
-      border-radius: var(--rounded-lg);
-      overflow: hidden;
-    }
-    .table-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-sm);
-      padding: var(--space-md) var(--space-lg);
-      border-bottom: var(--hairline);
-    }
-    .table-scroll {
-      overflow-x: auto;
-      max-height: 540px;
-      overflow-y: auto;
-    }
-    table.screener-table {
-      width: 100%;
-      border-collapse: collapse;
+    .strategy-banner {
+      background: var(--surface-mid);
+      border-left: 4px solid var(--outline);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      border-radius: 0 4px 4px 0;
       font-size: 0.875rem;
     }
-    table.screener-table thead th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background: var(--surface-container-high);
-      color: var(--on-surface);
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: var(--space-sm) var(--space-sm);
-      border-bottom: var(--brass-rule);
+    .strategy-banner h3 {
+      margin: 0 0 0.25rem 0;
+      font-family: var(--font-headline);
+      color: var(--primary);
+    }
+
+    .table-wrapper {
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: 4px;
+      overflow-x: auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
       text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background: var(--surface-mid);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 0.875rem 0.75rem;
+      border-bottom: 2px solid var(--outline);
+      position: relative;
       white-space: nowrap;
+      cursor: pointer;
       user-select: none;
     }
-    table.screener-table thead th.num {
-      text-align: right;
-    }
-    .sort-btn {
-      background: transparent;
-      border: none;
-      color: inherit;
-      font: inherit;
-      text-transform: inherit;
-      letter-spacing: inherit;
-      padding: 0;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-xs);
-    }
-    .sort-btn:hover { color: var(--primary); }
-    .sort-ind {
-      font-size: 0.7rem;
-      color: var(--tertiary);
+    th:hover {
+      background: var(--surface-high);
     }
 
-    table.screener-table tbody tr {
-      border-bottom: var(--hairline);
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out);
+    /* Tooltip styling for Th */
+    .th-tooltip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
     }
-    table.screener-table tbody tr:hover {
-      background: var(--surface-container);
+    .info-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--outline-variant);
+      color: var(--primary);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      margin-left: 0.25rem;
     }
-    table.screener-table tbody tr.is-selected {
-      background: var(--primary-container);
+
+    .tooltip-popup {
+      visibility: hidden;
+      width: 220px;
+      background-color: var(--primary);
+      color: #fff;
+      text-align: left;
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      position: absolute;
+      z-index: 100;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.2s;
+      font-size: 0.75rem;
+      font-weight: 400;
+      line-height: 1.4;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      pointer-events: none;
+      white-space: normal;
     }
-    table.screener-table td {
-      padding: var(--space-sm) var(--space-sm);
+    .tooltip-popup::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: var(--primary) transparent transparent transparent;
+    }
+    .th-tooltip:hover .tooltip-popup {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    td {
+      padding: 0.75rem 0.75rem;
+      border-bottom: 1px solid var(--outline-variant);
       vertical-align: middle;
     }
-    table.screener-table td.num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+    tr:nth-child(even) {
+      background-color: rgba(236, 229, 212, 0.25);
     }
-    .ticker-cell {
+    tr:hover {
+      background-color: rgba(180, 141, 87, 0.12);
+    }
+
+    /* 52-Week Range Bar Styling */
+    .range-bar-container {
+      width: 140px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 0.2rem;
     }
-    .ticker-top {
+    .range-labels {
       display: flex;
-      align-items: center;
-      gap: var(--space-xs);
-    }
-    .ticker-sym {
-      font-weight: 700;
-      color: var(--primary);
-      letter-spacing: 0.02em;
-    }
-    .djia-stamp {
-      font-size: 0.65rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 1px 4px;
-      border: 1px solid var(--outline);
-      color: var(--tertiary);
-      border-radius: var(--rounded);
-    }
-    .company-sub {
-      font-size: 0.75rem;
-      color: var(--on-surface-variant);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 170px;
-    }
-
-    /* Qualification Tags (Squared Charter stamps) */
-    .qual-tag {
-      display: inline-block;
-      font-family: var(--font-label);
+      justify-content: space-between;
       font-size: 0.6875rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 2px 6px;
-      border-radius: var(--rounded);
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-    .qual-dual {
-      background: var(--warning-wash);
-      color: var(--tertiary);
-      border-color: var(--outline);
-    }
-    .qual-dog {
-      background: var(--navy-wash);
-      color: var(--primary);
-      border-color: var(--primary);
-    }
-    .qual-tlh {
-      background: var(--error-wash);
-      color: var(--error);
-      border-color: var(--error);
-    }
-    .qual-mon {
-      background: var(--surface-container);
       color: var(--on-surface-variant);
-      border-color: var(--outline-variant);
+      font-weight: 500;
     }
-
-    .pnl-neg { color: var(--error); font-weight: 600; }
-    .pnl-pos { color: var(--secondary); font-weight: 600; }
-
-    /* TLH Score Mini Bar */
-    .score-cell {
-      display: inline-flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: var(--space-xs);
-    }
-    .score-track {
-      width: 42px;
+    .range-track {
+      position: relative;
       height: 6px;
-      background: var(--surface-container);
-      border-radius: var(--rounded);
-      overflow: hidden;
+      background: var(--surface-high);
+      border-radius: 3px;
+      border: 1px solid var(--outline-variant);
     }
-    .score-fill {
+    .range-fill {
+      position: absolute;
       height: 100%;
-      background: var(--primary);
+      background: var(--outline);
+      border-radius: 3px;
     }
-    .score-fill.high { background: var(--tertiary); }
-
-    .sub-pill {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--secondary);
-      white-space: nowrap;
+    .range-arrow {
+      position: absolute;
+      top: -11px;
+      transform: translateX(-50%);
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 1;
     }
 
-    /* Empty Table State */
-    .empty-state {
-      padding: var(--space-2xl) var(--space-lg);
-      text-align: center;
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.45rem;
+      font-size: 0.7188rem;
+      font-weight: 700;
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-both {
+      background: #2d5a4a;
+      color: #ffffff;
+    }
+    .badge-dog {
+      background: #14213d;
+      color: #f7f4ec;
+    }
+    .badge-tactician {
+      background: #8a6a35;
+      color: #ffffff;
+    }
+    .badge-none {
+      background: var(--surface-high);
       color: var(--on-surface-variant);
     }
-    .empty-state h4 {
-      font-family: var(--font-headline);
-      font-weight: 400;
-      font-size: var(--subhead-size);
-      color: var(--on-surface);
-      margin: 0 0 var(--space-xs);
-    }
-    .empty-state p {
-      margin: 0 0 var(--space-md);
-      font-size: 0.875rem;
-    }
 
-    /* Inspector & Staged Harvest Ledger Grid */
-    .workspace-grid {
+    .check-yes { color: var(--secondary); font-weight: bold; }
+    .check-no { color: #888; }
+
+    .stat-cards {
       display: grid;
-      grid-template-columns: 7fr 5fr;
-      gap: var(--space-lg);
-      align-items: start;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
     }
-    .inspector-card {
-      background: var(--surface-container-low);
-      border-top: var(--brass-rule);
-      box-shadow: var(--leaf-underline);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-lg);
-      display: grid;
-      gap: var(--space-md);
+    .stat-card {
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--outline);
+      padding: 1rem;
+      border-radius: 3px;
     }
-    .inspector-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--space-sm);
-      padding-bottom: var(--space-sm);
-      border-bottom: var(--hairline);
-    }
-    .inspector-title {
-      font-family: var(--font-headline);
-      font-weight: 400;
-      font-size: var(--headline-size);
+    .stat-card h4 {
       margin: 0;
-      color: var(--on-surface);
-    }
-    .inspector-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-sm);
-    }
-    .mini-stat {
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: var(--space-sm) var(--space-md);
-    }
-    .mini-stat-label {
-      font-size: 0.6875rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
+      font-size: 0.75rem;
       text-transform: uppercase;
       color: var(--on-surface-variant);
-    }
-    .mini-stat-val {
-      font-family: var(--font-headline);
-      font-size: 1.125rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--on-surface);
-      margin-top: 2px;
-    }
-    .mini-stat-sub {
-      font-size: 0.75rem;
-      color: var(--on-surface-variant);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .subtable-wrap {
-      overflow-x: auto;
-    }
-    table.lot-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8125rem;
-    }
-    table.lot-table th {
-      background: var(--surface-container);
-      color: var(--on-surface);
-      font-size: 0.6875rem;
-      font-weight: 600;
       letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: var(--space-xs) var(--space-sm);
-      border-bottom: var(--brass-rule);
-      text-align: left;
     }
-    table.lot-table th.num, table.lot-table td.num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-    table.lot-table td {
-      padding: var(--space-xs) var(--space-sm);
-      border-bottom: var(--hairline);
-    }
-
-    .sim-callout {
-      background: var(--background);
-      border-left: 3px solid var(--outline);
-      padding: var(--space-md);
-      display: grid;
-      gap: var(--space-sm);
-    }
-    .sim-callout-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-sm);
-    }
-
-    /* Harvest Ledger */
-    .ledger-list {
-      display: grid;
-      gap: var(--space-xs);
-      max-height: 240px;
-      overflow-y: auto;
-    }
-    .ledger-row {
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      gap: var(--space-sm);
-      align-items: center;
-      padding: var(--space-xs) var(--space-sm);
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      font-size: 0.8125rem;
-    }
-    .tax-compare-box {
-      border-top: var(--brass-rule);
-      padding-top: var(--space-md);
-      display: grid;
-      gap: var(--space-xs);
-    }
-    .tax-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 0.875rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .tax-line.total {
-      border-top: var(--brass-rule);
-      padding-top: var(--space-sm);
-      margin-top: var(--space-xs);
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--secondary);
-    }
-
-    /* Methodology Footer Brief */
-    .methodology-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-lg);
-      padding-top: var(--space-md);
-    }
-    .method-block {
-      background: var(--surface-container-low);
-      border-top: var(--brass-rule);
-      box-shadow: var(--leaf-underline);
-      padding: var(--space-md) var(--space-lg);
-    }
-    .method-num {
-      font-size: var(--label-size);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--tertiary);
-      margin-bottom: var(--space-xs);
-    }
-    .method-block h3 {
+    .stat-card .value {
       font-family: var(--font-headline);
-      font-weight: 700;
-      font-size: var(--subhead-size);
-      margin: 0 0 var(--space-xs);
-      color: var(--on-surface);
+      font-size: 1.75rem;
+      color: var(--primary);
+      margin: 0.25rem 0;
     }
-    .method-block p {
-      font-size: 0.875rem;
+    .stat-card .sub {
+      font-size: 0.75rem;
       color: var(--on-surface-variant);
-      margin: 0;
-      line-height: 1.55;
-      max-width: 65ch;
-    }
-
-    .sources-footer {
-      border-top: var(--hairline);
-      padding: var(--space-md) 0 var(--space-xl);
-      font-size: 0.8125rem;
-      color: var(--on-surface-variant);
-      line-height: 1.6;
-    }
-
-    /* Responsive Breakpoints */
-    @media (max-width: 1024px) {
-      .kpi-grid, .control-row-top, .sliders-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .search-tax-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .viz-grid, .workspace-grid {
-        grid-template-columns: 1fr;
-      }
-      .methodology-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .page-grid {
-        padding: var(--space-md);
-        gap: var(--space-md);
-      }
-      .title-band {
-        padding: var(--space-lg) var(--space-md);
-      }
-      .title-band-inner {
-        grid-template-columns: 1fr;
-      }
-      .header-actions {
-        justify-content: flex-start;
-      }
-      .kpi-grid, .control-row-top, .sliders-grid, .search-tax-row, .inspector-metrics, .sim-callout-grid {
-        grid-template-columns: 1fr;
-      }
-      .chart-wrap {
-        min-height: 290px;
-        height: 290px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
     }
   </style>
 </head>
 <body>
-  <header class="title-band">
+
+  <div class="title-band">
     <div class="title-band-inner">
       <div>
-        <div class="kicker">Direct Indexing &amp; Value Yield Mandate &middot; Q4 2026 Model Universe</div>
-        <h1>Evercore Tax-Loss Harvesting &amp; High-Cap Dogs of the Dow</h1>
-        <p class="lede">Interactive screening across 50 U.S. mega-cap equities combining Enterprise Value dividend ranking, lot-level tax-loss harvesting, and wash-sale substitute execution.</p>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="btn btn-on-navy" id="btn-reset-header" onclick="resetAllFilters(this)">
-          <i data-lucide="rotate-ccw" aria-hidden="true" width="16" height="16"></i>
-          <span>Reset Filters</span>
-        </button>
-        <button type="button" class="btn btn-on-navy-solid" onclick="exportFilteredCsv()">
-          <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
-          <span>Export CSV</span>
-        </button>
+        <div class="kicker">Institutional Quantitative Strategies</div>
+        <h1>Evercore Tax-Loss & High-Cap Dogs Screener</h1>
+        <p>Dynamic filtering combining Evercore Direct Indexing, High-Cap Dogs of the Dow, and Julian Emanuel's Evercore ISI "Tax Loss Tacticians" January Recovery Screen.</p>
       </div>
     </div>
-  </header>
+  </div>
 
-  <main class="page-grid">
-    <!-- Top-Line KPI Summary -->
-    <section aria-label="Portfolio strategy summary metrics">
-      <div class="kpi-grid">
-        <div class="figure-card">
-          <div class="figure-label">Active Screened Basket</div>
-          <div class="figure-value" id="kpi-count">10 / 50</div>
-          <div class="figure-delta" id="kpi-count-sub">Loading universe breakdown…</div>
-        </div>
-        <div class="figure-card">
-          <div class="figure-label">Mean Dividend Yield</div>
-          <div class="figure-value" id="kpi-yield">0.00%</div>
-          <div class="figure-delta is-positive" id="kpi-yield-sub">FCF/EV Yield: 0.00%</div>
-        </div>
-        <div class="figure-card">
-          <div class="figure-label">Harvestable Loss Pool</div>
-          <div class="figure-value is-negative" id="kpi-loss">-$0</div>
-          <div class="figure-delta is-positive" id="kpi-loss-sub">Est. Tax Alpha: +$0</div>
-        </div>
-        <div class="figure-card">
-          <div class="figure-label">Mean Enterprise Value</div>
-          <div class="figure-value" id="kpi-ev">$0.0B</div>
-          <div class="figure-delta" id="kpi-ev-sub">Mean Mkt Cap: $0.0B</div>
-        </div>
+  <div class="container">
+
+    <div class="strategy-banner">
+      <h3>💡 Strategy Note Integration</h3>
+      <p>This engine incorporates two distinct Evercore strategies: <strong>Evercore Wealth Direct Indexing</strong> (lot-level loss harvesting with NVDA reinvestment) and <strong>Julian Emanuel's Evercore ISI "Tax Loss Tacticians" Screen</strong> (targeting bottom-quintile oversold stocks with positive FCF or high buyback yield for a January snap-back rally).</p>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card">
+        <h4>Screened Universe</h4>
+        <div class="value" id="stat-total">50</div>
+        <div class="sub">Mega-Cap / High EV Equities (> $50B)</div>
       </div>
-    </section>
-
-    <!-- Strategy Controls & Thresholds -->
-    <section aria-label="Screening criteria and tax parameters">
-      <div class="section-head">
-        <h2>Universe Filters &amp; Strategy Qualification</h2>
-        <span class="section-meta" id="active-status-meta">Showing Top 10 · All Criteria</span>
+      <div class="stat-card">
+        <h4>High-Cap Dogs</h4>
+        <div class="value" id="stat-dogs">10</div>
+        <div class="sub">Top Yielders Cutoff Filtered</div>
       </div>
-
-      <div class="controls-panel" style="margin-top: var(--space-md);">
-        <!-- Primary Selectors -->
-        <div class="control-row-top">
-          <div class="control-group">
-            <span class="control-label">Top X Cutoff</span>
-            <div class="seg-group" role="group" aria-label="Top X Cutoff">
-              <button type="button" class="seg-btn" id="topx-10" onclick="setTopX(10)">Top 10</button>
-              <button type="button" class="seg-btn" id="topx-20" onclick="setTopX(20)">Top 20</button>
-              <button type="button" class="seg-btn" id="topx-50" onclick="setTopX(50)">Top 50</button>
-              <button type="button" class="seg-btn" id="topx-all" onclick="setTopX('all')">All</button>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <span class="control-label">Strategy Box</span>
-            <div class="seg-group" role="group" aria-label="Strategy Qualification">
-              <button type="button" class="seg-btn" id="qual-all" onclick="setQualFilter('all')">All</button>
-              <button type="button" class="seg-btn" id="qual-dual" onclick="setQualFilter('dual')">Dual-Box</button>
-              <button type="button" class="seg-btn" id="qual-dog" onclick="setQualFilter('dog')">Dogs</button>
-              <button type="button" class="seg-btn" id="qual-tlh" onclick="setQualFilter('tlh')">TLH</button>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <span class="control-label">Index Universe</span>
-            <div class="seg-group" role="group" aria-label="Index Universe">
-              <button type="button" class="seg-btn" id="univ-all50" onclick="setUniverseScope('all50')">Mega-Cap (50)</button>
-              <button type="button" class="seg-btn" id="univ-djia30" onclick="setUniverseScope('djia30')">DJIA 30 Only</button>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label class="control-label" for="select-rankby">Rank Top X By</label>
-            <select id="select-rankby" onchange="setRankBy(this.value)">
-              <option value="yield">Dividend Yield (High to Low)</option>
-              <option value="dualScore">Dual-Box Composite Score</option>
-              <option value="harvestScore">TLH Priority Score (0–100)</option>
-              <option value="ev">Enterprise Value ($B)</option>
-              <option value="mcap">Market Cap ($B)</option>
-              <option value="lossDepth">Tax Loss Depth (Deepest First)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Threshold Sliders -->
-        <div class="sliders-grid">
-          <div class="control-group">
-            <label class="control-label" for="slider-mcap">
-              <span>Min Market Cap ($B)</span>
-              <span class="control-label-val" id="lbl-mcap">$50B</span>
-            </label>
-            <div class="slider-pair">
-              <input type="range" id="slider-mcap" min="0" max="500" step="10" value="50" oninput="syncMcapFromSlider(this.value)">
-              <input type="number" id="input-mcap" class="slider-num" min="0" max="3500" step="10" value="50" aria-label="Minimum Market Cap in billions" oninput="syncMcapFromNumber(this.value)">
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label class="control-label" for="slider-ev">
-              <span>Min Enterprise Value ($B)</span>
-              <span class="control-label-val" id="lbl-ev">$50B</span>
-            </label>
-            <div class="slider-pair">
-              <input type="range" id="slider-ev" min="0" max="500" step="10" value="50" oninput="syncEvFromSlider(this.value)">
-              <input type="number" id="input-ev" class="slider-num" min="0" max="3500" step="10" value="50" aria-label="Minimum Enterprise Value in billions" oninput="syncEvFromNumber(this.value)">
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label class="control-label" for="slider-yield">
-              <span>Min Dividend Yield (%)</span>
-              <span class="control-label-val" id="lbl-yield">0.0%</span>
-            </label>
-            <div class="slider-pair">
-              <input type="range" id="slider-yield" min="0" max="6" step="0.25" value="0" oninput="syncYieldFromSlider(this.value)">
-              <input type="number" id="input-yield" class="slider-num" min="0" max="10" step="0.1" value="0" aria-label="Minimum Dividend Yield percent" oninput="syncYieldFromNumber(this.value)">
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label class="control-label" for="slider-loss">
-              <span>Min Tax Loss Depth (%)</span>
-              <span class="control-label-val" id="lbl-loss">0%</span>
-            </label>
-            <div class="slider-pair">
-              <input type="range" id="slider-loss" min="0" max="30" step="1" value="0" oninput="syncLossFromSlider(this.value)">
-              <input type="number" id="input-loss" class="slider-num" min="0" max="50" step="1" value="0" aria-label="Minimum Unrealized Loss Depth percent" oninput="syncLossFromNumber(this.value)">
-            </div>
-          </div>
-        </div>
-
-        <!-- Search, Sector & Tax Parameters -->
-        <div class="search-tax-row">
-          <div class="control-group">
-            <label class="control-label" for="input-search">Search Ticker or Company</label>
-            <div class="search-box">
-              <input type="text" id="input-search" placeholder="e.g. CVX, Verizon, Health Care…" oninput="setSearchQuery(this.value)">
-              <button type="button" class="search-clear" id="btn-clear-search" aria-label="Clear search" onclick="clearSearch()">
-                <i data-lucide="x" aria-hidden="true" width="14" height="14"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <label class="control-label" for="select-sector">GICS Sector</label>
-            <select id="select-sector" onchange="setSectorFilter(this.value)">
-              <option value="all">All Sectors</option>
-              <option value="Health Care">Health Care</option>
-              <option value="Energy">Energy</option>
-              <option value="Consumer Staples">Consumer Staples</option>
-              <option value="Consumer Discretionary">Consumer Discretionary</option>
-              <option value="Information Technology">Information Technology</option>
-              <option value="Financials">Financials</option>
-              <option value="Industrials">Industrials</option>
-              <option value="Communication Services">Communication Services</option>
-              <option value="Utilities">Utilities</option>
-              <option value="Materials">Materials</option>
-            </select>
-          </div>
-
-          <div class="control-group">
-            <label class="control-label" for="select-st-rate">Short-Term Rate</label>
-            <select id="select-st-rate" onchange="setTaxRates()">
-              <option value="0.408">40.8% (Fed + NIIT)</option>
-              <option value="0.370">37.0% (Top Fed)</option>
-              <option value="0.320">32.0% (Bracket)</option>
-              <option value="0.240">24.0% (Bracket)</option>
-            </select>
-          </div>
-
-          <div class="control-group">
-            <label class="control-label" for="select-lt-rate">Long-Term Rate</label>
-            <select id="select-lt-rate" onchange="setTaxRates()">
-              <option value="0.238">23.8% (Fed + NIIT)</option>
-              <option value="0.200">20.0% (Top LTCG)</option>
-              <option value="0.150">15.0% (LTCG)</option>
-            </select>
-          </div>
-
-          <div class="control-group">
-            <span class="control-label">Harvest Sell Fraction</span>
-            <div class="seg-group" role="group" aria-label="Harvest Sell Fraction">
-              <button type="button" class="seg-btn" id="frac-25" onclick="setSellFraction(0.25)">25%</button>
-              <button type="button" class="seg-btn" id="frac-50" onclick="setSellFraction(0.5)">50%</button>
-              <button type="button" class="seg-btn" id="frac-100" onclick="setSellFraction(1)">100%</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Presets & Qualification Definition -->
-        <div class="presets-strip">
-          <div class="preset-buttons">
-            <span class="control-label" style="margin-right: var(--space-xs);">Quick Screens:</span>
-            <button type="button" class="preset-btn" onclick="applyPreset('classicDogs')">2026 Classic Dow Dogs (Top 10 DJIA)</button>
-            <button type="button" class="preset-btn" onclick="applyPreset('dualBox')">Dual-Box Alpha (Dogs + TLH)</button>
-            <button type="button" class="preset-btn" onclick="applyPreset('evMega')">EV &gt; $100B Deep Harvest</button>
-            <button type="button" class="preset-btn" onclick="applyPreset('all50')">Full 50-Stock Universe</button>
-          </div>
-          <div class="rule-note">
-            <strong>Qualification Rules:</strong> High-Cap Dog = Div Yield &ge; 2.50% &middot; TLH Candidate = Unrealized Loss &ge; 5.0% &middot; Dual-Box = Both.
-          </div>
-        </div>
+      <div class="stat-card">
+        <h4>Tax Loss Harvestable</h4>
+        <div class="value" id="stat-harvest">33</div>
+        <div class="sub">Unrealized Loss ≥ 5% (No Wash Sale)</div>
       </div>
-    </section>
-
-    <!-- Visual Analytics Row -->
-    <section aria-label="Strategy distribution and ranking charts">
-      <div class="viz-grid">
-        <div class="chart-card">
-          <div class="chart-header">
-            <div>
-              <h3>Strategy Matrix: Dividend Yield vs. Unrealized P&amp;L</h3>
-              <p class="chart-sub">Bubble area scales with Enterprise Value ($B). Click any equity to inspect tax lots.</p>
-            </div>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="chart-scatter" aria-label="Scatter plot of Dividend Yield versus Unrealized Profit and Loss"></canvas>
-          </div>
-          <div class="chart-legend-strip">
-            <span class="legend-item"><span class="legend-swatch swatch-dual"></span>Dual-Box (Dog + TLH)</span>
-            <span class="legend-item"><span class="legend-swatch swatch-dog"></span>High-Cap Dog (&ge;2.5% Yield)</span>
-            <span class="legend-item"><span class="legend-swatch swatch-tlh"></span>TLH Candidate (&ge;5% Loss)</span>
-            <span class="legend-item"><span class="legend-swatch swatch-mon"></span>Core / Monitor</span>
-          </div>
-        </div>
-
-        <div class="chart-card">
-          <div class="chart-header">
-            <div>
-              <h3 id="bar-chart-title">Top Screened Yield Comparison</h3>
-              <p class="chart-sub" id="bar-chart-sub">Dividend Yield vs. FCF/EV Yield across top ranked holdings</p>
-            </div>
-            <div class="seg-group" role="group" aria-label="Right chart mode">
-              <button type="button" class="seg-btn btn-sm active" id="chartmode-yield" onclick="setBarChartMode('yield')">Yield vs FCF/EV</button>
-              <button type="button" class="seg-btn btn-sm" id="chartmode-sector" onclick="setBarChartMode('sector')">Sector Mix</button>
-            </div>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="chart-bar" aria-label="Comparison bar chart of screened holdings"></canvas>
-          </div>
-          <div class="chart-legend-strip">
-            <span class="legend-item" id="bar-legend-note">Showing up to top 10 active rows for readability; full set appears in the table below.</span>
-          </div>
-        </div>
+      <div class="stat-card">
+        <h4>Tax Loss Tacticians</h4>
+        <div class="value" id="stat-tactician">18</div>
+        <div class="sub">Bottom Quintile YTD + FCF / Buyback</div>
       </div>
-    </section>
+    </div>
 
-    <!-- Ranked Screener Table -->
-    <section aria-label="Ranked equity screener table">
-      <div class="section-head">
-        <h2>Ranked Equity Screener</h2>
-        <span class="section-meta" id="table-count-meta">0 securities shown</span>
+    <div class="controls-panel">
+      <div class="btn-group">
+        <span class="btn-label">Universe Tier:</span>
+        <button class="btn active" onclick="setCutoff(10)">Top 10</button>
+        <button class="btn" onclick="setCutoff(20)">Top 20</button>
+        <button class="btn" onclick="setCutoff(50)">Top 50</button>
       </div>
 
-      <div class="table-card" style="margin-top: var(--space-md);">
-        <div class="table-toolbar">
-          <span class="rule-note" id="table-sort-note">Click any column header to sort, or select a row to inspect tax lots and wash-sale substitutes.</span>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="stageAllDualBox()">
-            <i data-lucide="layers" aria-hidden="true" width="14" height="14"></i>
-            <span>Stage All Visible Dual-Box</span>
-          </button>
-        </div>
-        <div class="table-scroll">
-          <table class="screener-table">
-            <thead>
-              <tr>
-                <th class="num">#</th>
-                <th><button type="button" class="sort-btn" onclick="toggleSort('ticker')">Security <span class="sort-ind" id="sort-ticker"></span></button></th>
-                <th><button type="button" class="sort-btn" onclick="toggleSort('qual')">Strategy Box <span class="sort-ind" id="sort-qual"></span></button></th>
-                <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('mcap')">Mkt Cap <span class="sort-ind" id="sort-mcap"></span></button></th>
-                <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('ev')">Ent. Value <span class="sort-ind" id="sort-ev"></span></button></th>
-                <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('divYield')">Div Yield <span class="sort-ind" id="sort-divYield"></span></button></th>
-                <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('fcfEv')">FCF / EV <span class="sort-ind" id="sort-fcfEv"></span></button></th>
-                <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('pnlPct')">Unrl. P&amp;L % <span class="sort-ind" id="sort-pnlPct"></span></button></th>
-                <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('pnlDollar')">Unrl. P&amp;L $ <span class="sort-ind" id="sort-pnlDollar"></span></button></th>
-                <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('harvestScore')">TLH Score <span class="sort-ind" id="sort-harvestScore"></span></button></th>
-                <th>30d Substitute</th>
-                <th class="num">Harvest</th>
-              </tr>
-            </thead>
-            <tbody id="screener-tbody"></tbody>
-          </table>
-          <div class="empty-state" id="table-empty-state" style="display: none;">
-            <h4>No Equities Match Active Thresholds</h4>
-            <p>Adjust your Market Cap, Enterprise Value, Dividend Yield, or Tax Loss Depth criteria to broaden the screened basket.</p>
-            <button type="button" class="btn btn-primary btn-sm" onclick="applyPreset('all50')">Show Full 50-Stock Universe</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Lot-Level Breakdown & Staged Tax-Alpha Ledger -->
-    <section aria-label="Lot-level accounting and harvest simulator">
-      <div class="section-head">
-        <h2>Lot-Level Inspector &amp; Tax-Alpha Simulator</h2>
-        <span class="section-meta">Direct Indexing Wash-Sale &amp; Offset Model</span>
+      <div class="btn-group">
+        <span class="btn-label">Strategy Filter:</span>
+        <button class="btn active" onclick="setStrategyFilter('all')">All Stocks</button>
+        <button class="btn" onclick="setStrategyFilter('both')">Dual Box (Both)</button>
+        <button class="btn" onclick="setStrategyFilter('dogs')">High-Cap Dogs</button>
+        <button class="btn" onclick="setStrategyFilter('harvest')">Tax Loss Harvest</button>
+        <button class="btn" onclick="setStrategyFilter('tactician')">Tax Loss Tacticians</button>
       </div>
 
-      <div class="workspace-grid" style="margin-top: var(--space-md);">
-        <!-- Left: Selected Security Dossier -->
-        <div class="inspector-card" id="inspector-panel">
-          <div class="inspector-header">
-            <div>
-              <div class="kicker" style="color: var(--tertiary); margin-bottom: 2px;" id="insp-kicker">SELECTED SECURITY DOSSIER</div>
-              <h3 class="inspector-title" id="insp-title">CVX — Chevron Corporation</h3>
-              <div class="rule-note" id="insp-subtitle">Energy &middot; DJIA Constituent &middot; Price $148.50</div>
-            </div>
-            <div style="display: flex; gap: var(--space-sm); align-items: center;">
-              <span class="qual-tag qual-dual" id="insp-qual-tag">Dual-Box</span>
-              <button type="button" class="btn btn-primary btn-sm" id="insp-stage-btn" onclick="toggleStageSelected()">Stage for Harvest</button>
-            </div>
-          </div>
+      <input type="text" id="search-box" class="search-input" placeholder="Search Ticker or Name..." onkeyup="filterData()">
+    </div>
 
-          <div class="inspector-metrics">
-            <div class="mini-stat">
-              <div class="mini-stat-label">Capital Structure (EV)</div>
-              <div class="mini-stat-val" id="insp-ev">$296.0B</div>
-              <div class="mini-stat-sub" id="insp-ev-sub">MCap $274.0B · Net Debt +$22.0B</div>
-            </div>
-            <div class="mini-stat">
-              <div class="mini-stat-label">Yield &amp; Buybacks</div>
-              <div class="mini-stat-val" id="insp-yield">4.42%</div>
-              <div class="mini-stat-sub" id="insp-yield-sub">Shareholder Yield: 7.8% · FCF/EV 6.1%</div>
-            </div>
-            <div class="mini-stat">
-              <div class="mini-stat-label">TLH Priority &amp; Vol</div>
-              <div class="mini-stat-val" id="insp-score">84 / 100</div>
-              <div class="mini-stat-sub" id="insp-vol-sub">30d Vol: 22.4% · Payout 54%</div>
-            </div>
-          </div>
-
-          <div>
-            <div class="control-label" style="margin-bottom: var(--space-xs);">
-              <span>Evercore Tax-Lot Accounting Schedule</span>
-              <span class="rule-note" id="insp-lot-summary">Highest-basis / Short-Term loss lots prioritized first</span>
-            </div>
-            <div class="subtable-wrap">
-              <table class="lot-table">
-                <thead>
-                  <tr>
-                    <th>Lot ID</th>
-                    <th>Term</th>
-                    <th class="num">Shares</th>
-                    <th class="num">Basis / Sh</th>
-                    <th class="num">P&amp;L %</th>
-                    <th class="num">P&amp;L $</th>
-                    <th>Harvest Action</th>
-                  </tr>
-                </thead>
-                <tbody id="insp-lots-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="sim-callout">
-            <div class="control-label">
-              <span id="insp-sim-title">TaxSmart Scenario Simulation (100% Harvest)</span>
-              <span class="sub-pill" id="insp-sub-pair">Wash-Sale Substitute: XOM (r = 0.89)</span>
-            </div>
-            <div class="sim-callout-grid">
-              <div>
-                <div class="mini-stat-label">Shares to Sell</div>
-                <div class="mini-stat-val" id="sim-shares">0</div>
+    <div class="table-wrapper">
+      <table id="stock-table">
+        <thead>
+          <tr>
+            <th onclick="sortTable('ticker')">
+              <div class="th-tooltip">
+                Ticker <span class="info-icon">?</span>
+                <span class="tooltip-popup">Stock ticker symbol on major US exchanges.</span>
               </div>
-              <div>
-                <div class="mini-stat-label">Proceeds Reinvested</div>
-                <div class="mini-stat-val" id="sim-proceeds">$0</div>
+            </th>
+            <th onclick="sortTable('name')">
+              <div class="th-tooltip">
+                Company Name <span class="info-icon">?</span>
+                <span class="tooltip-popup">Full corporate name of the high-cap constituent.</span>
               </div>
-              <div>
-                <div class="mini-stat-label">Loss Harvested</div>
-                <div class="mini-stat-val pnl-neg" id="sim-loss">$0</div>
+            </th>
+            <th onclick="sortTable('price')">
+              <div class="th-tooltip">
+                Price <span class="info-icon">?</span>
+                <span class="tooltip-popup">Current trading share price in USD.</span>
               </div>
-              <div>
-                <div class="mini-stat-label">Est. Tax Savings</div>
-                <div class="mini-stat-val pnl-pos" id="sim-savings">$0</div>
+            </th>
+            <th onclick="sortTable('range_pct')">
+              <div class="th-tooltip">
+                52-Week Range <span class="info-icon">?</span>
+                <span class="tooltip-popup">Visual indicator showing current price position between 52-week Low and High. Pointer arrow indicates current price.</span>
               </div>
-            </div>
-            <div class="rule-note" id="insp-wash-note">
-              IRS 30-day wash-sale window clear. Reinvesting proceeds into correlated substitute preserves sector beta with ~0.42% estimated tracking error.
-            </div>
-          </div>
-        </div>
+            </th>
+            <th onclick="sortTable('yield')">
+              <div class="th-tooltip">
+                Div Yield <span class="info-icon">?</span>
+                <span class="tooltip-popup">Annual dividend yield percentage. Used to rank High-Cap Dogs of the Dow.</span>
+              </div>
+            </th>
+            <th onclick="sortTable('ev')">
+              <div class="th-tooltip">
+                Enterprise Value <span class="info-icon">?</span>
+                <span class="tooltip-popup">Total company valuation (Market Cap + Total Debt - Cash). Minimum threshold $50B.</span>
+              </div>
+            </th>
+            <th onclick="sortTable('is_dog')">
+              <div class="th-tooltip">
+                High-Cap Dog <span class="info-icon">?</span>
+                <span class="tooltip-popup">Qualifies as a top dividend yield blue-chip with Market Cap or EV >= $50 Billion.</span>
+              </div>
+            </th>
+            <th onclick="sortTable('is_harvest')">
+              <div class="th-tooltip">
+                Tax Loss Harvest <span class="info-icon">?</span>
+                <span class="tooltip-popup">Evercore Direct Indexing loss harvest candidate (unrealized loss >= 5% without wash-sale restriction).</span>
+              </div>
+            </th>
+            <th onclick="sortTable('is_tactician')">
+              <div class="th-tooltip">
+                Tax Loss Tactician <span class="info-icon">?</span>
+                <span class="tooltip-popup">Julian Emanuel / Evercore ISI recovery screen: bottom quintile YTD oversold stock with positive FCF / high buyback yield for January bounce.</span>
+              </div>
+            </th>
+            <th>
+              <div class="th-tooltip">
+                Strategy Classification <span class="info-icon">?</span>
+                <span class="tooltip-popup">Summary badge showing combined strategy box qualification.</span>
+              </div>
+            </th>
+            <th>
+              <div class="th-tooltip">
+                Reinvestment Target <span class="info-icon">?</span>
+                <span class="tooltip-popup">Target asset where harvested tax-loss capital is redeployed (default: NVDA for growth or sector replacement).</span>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <!-- Rows dynamically rendered -->
+        </tbody>
+      </table>
+    </div>
 
-        <!-- Right: Staged Harvest Ledger & Tax-Alpha Impact -->
-        <div class="inspector-card">
-          <div class="inspector-header">
-            <div>
-              <div class="kicker" style="color: var(--tertiary); margin-bottom: 2px;">PORTFOLIO TAX-ALPHA LEDGER</div>
-              <h3 class="inspector-title">Staged Harvest Basket</h3>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="clearStagedBasket()">Clear Basket</button>
-          </div>
+  </div>
 
-          <div class="control-group">
-            <label class="control-label" for="input-realized-gains">
-              <span>Realized Capital Gains Elsewhere ($)</span>
-              <span class="rule-note">e.g. concentrated growth trims</span>
-            </label>
-            <input type="number" id="input-realized-gains" min="0" max="5000000" step="5000" value="120000" oninput="updateRealizedGains(this.value)">
-          </div>
-
-          <div>
-            <div class="control-label" style="margin-bottom: var(--space-xs);">
-              <span>Staged Positions (<span id="ledger-count">0</span>)</span>
-              <span class="rule-note" id="ledger-frac-note">At 100% sell fraction</span>
-            </div>
-            <div class="ledger-list" id="ledger-list"></div>
-          </div>
-
-          <div class="tax-compare-box">
-            <div class="tax-line">
-              <span>Tax Liability Before Harvesting</span>
-              <span id="tax-before">$0</span>
-            </div>
-            <div class="tax-line">
-              <span>Staged Harvested Losses Applied</span>
-              <span class="pnl-neg" id="tax-harvested">-$0</span>
-            </div>
-            <div class="tax-line">
-              <span>Tax Liability After Harvesting</span>
-              <span id="tax-after">$0</span>
-            </div>
-            <div class="tax-line total">
-              <span>Net Tax Savings (Compounding Alpha)</span>
-              <span id="tax-savings-total">+$0</span>
-            </div>
-            <div class="rule-note" id="tax-carryforward-note" style="margin-top: var(--space-xs);"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Strategy Methodology & Sources -->
-    <section aria-label="Strategy methodology and research grounding">
-      <div class="section-head">
-        <h2>Strategy Architecture &amp; Research Basis</h2>
-        <span class="section-meta">Institutional Reference Notes</span>
-      </div>
-
-      <div class="methodology-grid">
-        <article class="method-block">
-          <div class="method-num">01 &middot; Yield &amp; Capital Structure</div>
-          <h3>High-Cap &amp; EV Dogs of the Dow</h3>
-          <p>Formalized by Michael O’Higgins in 1991, the Dogs of the Dow selects the 10 highest-yielding DJIA blue chips annually for income and mean reversion (14.3% vs. 11.0% annualized from 1957–2003). Expanding the screen across a 50-stock mega-cap universe filtered by Enterprise Value incorporates net debt alongside equity capitalization and pairs dividend yield with FCF/EV cash generation.</p>
-        </article>
-
-        <article class="method-block">
-          <div class="method-num">02 &middot; Direct Indexing</div>
-          <h3>Lot-Level Tax-Loss Harvesting</h3>
-          <p>Sustained U.S. equity appreciation has lifted traditional 60/40 portfolios toward 70/30 with concentrated technology gains. Holding individual constituents in a tax-managed SMA enables year-round lot-level harvesting—capturing intra-year drawdowns (historically 356 S&amp;P 500 stocks fall &ge;5% intra-year even in up markets) by selling high-basis short- or long-term lots first.</p>
-        </article>
-
-        <article class="method-block">
-          <div class="method-num">03 &middot; Execution Discipline</div>
-          <h3>Wash-Sale Substitutes &amp; Scoring</h3>
-          <p>To avoid disallowance under the IRS 30-day wash-sale rule, harvested proceeds rotate into correlated, non-identical sector substitutes (for example, CVX into XOM or VZ into T) to preserve market beta and contain tracking error. Each security’s 0–100 TLH Priority Score weights unrealized loss depth, rolling volatility, holding period, and dividend yield.</p>
-        </article>
-      </div>
-
-      <footer class="sources-footer">
-        <strong>Sources &amp; Model Disclaimer:</strong> Grounded in research from Evercore Wealth Management (<em>Long-Term Gains: A Good Problem but a Problem Nonetheless</em>, Jon Kropf, April 2026), J.P. Morgan Private Bank (<em>Tax-Loss Harvesting Strategies</em>; Cerulli Associates &amp; J.P. Morgan Asset Management), Interactive Brokers Campus (<em>Dogs of the Dow: A Defensive Dividend Strategy in a Late-Cycle Market</em>, Luca Discacciati, January 2026), Dividend.com (<em>Dogs of the Dow Investment Strategy Explained</em>), and TaxSmart (bhoooomi05/TaxSmart open-source TLH simulator). Model portfolio share counts, tax-lot cost bases, and market figures are illustrative benchmarks for interactive strategy exploration and do not constitute investment or tax advice.
-      </footer>
-    </section>
-  </main>
-
-  <api-shim></api-shim>
   <script>
-    // =========================================================================
-    // 1. MODEL UNIVERSE DATA (50 U.S. Mega-Cap Equities: All 30 DJIA + 20 High-Cap)
-    // =========================================================================
-    const RAW_STOCKS = [
-      // --- 2026 Dogs of the Dow (10 DJIA High-Yielders) ---
-      { ticker: `VZ`, name: `Verizon Communications`, sector: `Communication Services`, djia: true, mcap: 181.4, ev: 332.6, price: 43.10, divYield: 6.29, fcfEv: 5.8, buybackYield: 0.4, payoutRatio: 58, vol: 19.2, pnlPct: -14.2, shares: 1800, stShareRatio: 0.45, subTicker: `T`, subName: `AT&T Inc`, corr: 0.86, trackingErr: 0.48 },
-      { ticker: `CVX`, name: `Chevron Corporation`, sector: `Energy`, djia: true, mcap: 274.0, ev: 296.0, price: 148.50, divYield: 4.42, fcfEv: 6.1, buybackYield: 3.4, payoutRatio: 54, vol: 22.4, pnlPct: -11.4, shares: 650, stShareRatio: 0.40, subTicker: `XOM`, subName: `Exxon Mobil Corp`, corr: 0.89, trackingErr: 0.42 },
-      { ticker: `MRK`, name: `Merck & Co Inc`, sector: `Health Care`, djia: true, mcap: 248.2, ev: 276.5, price: 97.80, divYield: 3.31, fcfEv: 5.4, buybackYield: 1.2, payoutRatio: 44, vol: 21.8, pnlPct: -18.5, shares: 820, stShareRatio: 0.55, subTicker: `PFE`, subName: `Pfizer Inc`, corr: 0.76, trackingErr: 0.65 },
-      { ticker: `AMGN`, name: `Amgen Inc`, sector: `Health Care`, djia: true, mcap: 156.4, ev: 212.0, price: 289.40, divYield: 3.28, fcfEv: 5.2, buybackYield: 0.8, payoutRatio: 52, vol: 20.5, pnlPct: 6.4, shares: 240, stShareRatio: 0.25, subTicker: `GILD`, subName: `Gilead Sciences`, corr: 0.74, trackingErr: 0.71 },
-      { ticker: `JNJ`, name: `Johnson & Johnson`, sector: `Health Care`, djia: true, mcap: 378.0, ev: 394.2, price: 156.80, divYield: 3.24, fcfEv: 4.9, buybackYield: 1.4, payoutRatio: 48, vol: 15.6, pnlPct: -6.2, shares: 540, stShareRatio: 0.35, subTicker: `ABT`, subName: `Abbott Laboratories`, corr: 0.78, trackingErr: 0.54 },
-      { ticker: `KO`, name: `The Coca-Cola Company`, sector: `Consumer Staples`, djia: true, mcap: 276.5, ev: 312.8, price: 64.10, divYield: 3.12, fcfEv: 3.4, buybackYield: 0.9, payoutRatio: 68, vol: 14.1, pnlPct: 4.8, shares: 1100, stShareRatio: 0.20, subTicker: `PEP`, subName: `PepsiCo Inc`, corr: 0.84, trackingErr: 0.46 },
-      { ticker: `UNH`, name: `UnitedHealth Group`, sector: `Health Care`, djia: true, mcap: 286.4, ev: 342.1, price: 312.50, divYield: 2.82, fcfEv: 5.9, buybackYield: 1.9, payoutRatio: 39, vol: 27.6, pnlPct: -24.6, shares: 310, stShareRatio: 0.60, subTicker: `ELV`, subName: `Elevance Health`, corr: 0.85, trackingErr: 0.58 },
-      { ticker: `MCD`, name: `McDonald's Corporation`, sector: `Consumer Discretionary`, djia: true, mcap: 212.0, ev: 262.4, price: 294.20, divYield: 2.56, fcfEv: 3.1, buybackYield: 1.6, payoutRatio: 59, vol: 16.3, pnlPct: 5.1, shares: 260, stShareRatio: 0.20, subTicker: `YUM`, subName: `Yum! Brands`, corr: 0.77, trackingErr: 0.62 },
-      { ticker: `HD`, name: `The Home Depot Inc`, sector: `Consumer Discretionary`, djia: true, mcap: 384.2, ev: 436.0, price: 387.40, divYield: 2.52, fcfEv: 4.1, buybackYield: 2.1, payoutRatio: 56, vol: 19.8, pnlPct: 8.2, shares: 210, stShareRatio: 0.25, subTicker: `LOW`, subName: `Lowe's Companies`, corr: 0.91, trackingErr: 0.36 },
-      { ticker: `NKE`, name: `Nike Inc`, sector: `Consumer Discretionary`, djia: true, mcap: 96.4, ev: 101.2, price: 64.20, divYield: 2.51, fcfEv: 3.7, buybackYield: 2.4, payoutRatio: 49, vol: 29.4, pnlPct: -22.8, shares: 1050, stShareRatio: 0.55, subTicker: `LULU`, subName: `Lululemon Athletica`, corr: 0.72, trackingErr: 0.82 },
-
-      // --- Remaining 20 DJIA Constituents ---
-      { ticker: `IBM`, name: `International Business Machines`, sector: `Information Technology`, djia: true, mcap: 204.5, ev: 248.3, price: 221.40, divYield: 3.02, fcfEv: 5.1, buybackYield: 0.5, payoutRatio: 64, vol: 20.1, pnlPct: 19.4, shares: 340, stShareRatio: 0.15, subTicker: `ORCL`, subName: `Oracle Corp`, corr: 0.68, trackingErr: 0.79 },
-      { ticker: `CSCO`, name: `Cisco Systems Inc`, sector: `Information Technology`, djia: true, mcap: 232.0, ev: 244.6, price: 58.40, divYield: 2.74, fcfEv: 5.6, buybackYield: 2.2, payoutRatio: 46, vol: 18.7, pnlPct: 11.2, shares: 1200, stShareRatio: 0.20, subTicker: `ANET`, subName: `Arista Networks`, corr: 0.71, trackingErr: 0.84 },
-      { ticker: `PG`, name: `Procter & Gamble Co`, sector: `Consumer Staples`, djia: true, mcap: 392.0, ev: 418.5, price: 166.30, divYield: 2.42, fcfEv: 3.9, buybackYield: 1.5, payoutRatio: 61, vol: 13.8, pnlPct: 3.7, shares: 480, stShareRatio: 0.25, subTicker: `CL`, subName: `Colgate-Palmolive`, corr: 0.82, trackingErr: 0.49 },
-      { ticker: `JPM`, name: `JPMorgan Chase & Co`, sector: `Financials`, djia: true, mcap: 672.0, ev: 690.4, price: 239.50, divYield: 2.09, fcfEv: 4.8, buybackYield: 2.6, payoutRatio: 28, vol: 21.3, pnlPct: 26.4, shares: 350, stShareRatio: 0.10, subTicker: `BAC`, subName: `Bank of America`, corr: 0.88, trackingErr: 0.45 },
-      { ticker: `MMM`, name: `3M Company`, sector: `Industrials`, djia: true, mcap: 74.2, ev: 85.4, price: 136.20, divYield: 2.08, fcfEv: 4.9, buybackYield: 1.1, payoutRatio: 38, vol: 24.5, pnlPct: -7.4, shares: 490, stShareRatio: 0.45, subTicker: `EMR`, subName: `Emerson Electric`, corr: 0.75, trackingErr: 0.68 },
-      { ticker: `GS`, name: `Goldman Sachs Group`, sector: `Financials`, djia: true, mcap: 184.0, ev: 218.2, price: 582.00, divYield: 2.06, fcfEv: 4.2, buybackYield: 2.9, payoutRatio: 31, vol: 24.1, pnlPct: 28.5, shares: 130, stShareRatio: 0.15, subTicker: `MS`, subName: `Morgan Stanley`, corr: 0.90, trackingErr: 0.41 },
-      { ticker: `HON`, name: `Honeywell International`, sector: `Industrials`, djia: true, mcap: 144.2, ev: 164.8, price: 221.80, divYield: 2.04, fcfEv: 3.8, buybackYield: 1.8, payoutRatio: 45, vol: 18.9, pnlPct: -6.9, shares: 360, stShareRatio: 0.40, subTicker: `GE`, subName: `GE Aerospace`, corr: 0.77, trackingErr: 0.69 },
-      { ticker: `TRV`, name: `The Travelers Companies`, sector: `Financials`, djia: true, mcap: 58.4, ev: 64.2, price: 254.10, divYield: 1.65, fcfEv: 5.9, buybackYield: 2.0, payoutRatio: 22, vol: 19.4, pnlPct: 14.8, shares: 250, stShareRatio: 0.20, subTicker: `CB`, subName: `Chubb Limited`, corr: 0.85, trackingErr: 0.47 },
-      { ticker: `CAT`, name: `Caterpillar Inc`, sector: `Industrials`, djia: true, mcap: 186.5, ev: 216.0, price: 384.60, divYield: 1.47, fcfEv: 4.4, buybackYield: 2.5, payoutRatio: 26, vol: 25.2, pnlPct: -5.8, shares: 200, stShareRatio: 0.50, subTicker: `DE`, subName: `Deere & Company`, corr: 0.81, trackingErr: 0.59 },
-      { ticker: `AXP`, name: `American Express Co`, sector: `Financials`, djia: true, mcap: 212.4, ev: 238.0, price: 298.40, divYield: 0.94, fcfEv: 4.1, buybackYield: 2.7, payoutRatio: 21, vol: 22.8, pnlPct: 22.1, shares: 260, stShareRatio: 0.15, subTicker: `COF`, subName: `Capital One Financial`, corr: 0.80, trackingErr: 0.62 },
-      { ticker: `DIS`, name: `The Walt Disney Company`, sector: `Communication Services`, djia: true, mcap: 196.2, ev: 234.5, price: 108.50, divYield: 0.92, fcfEv: 3.7, buybackYield: 1.2, payoutRatio: 20, vol: 26.4, pnlPct: -12.3, shares: 740, stShareRatio: 0.50, subTicker: `NFLX`, subName: `Netflix Inc`, corr: 0.69, trackingErr: 0.92 },
-      { ticker: `WMT`, name: `Walmart Inc`, sector: `Consumer Staples`, djia: true, mcap: 742.0, ev: 796.2, price: 92.40, divYield: 0.90, fcfEv: 2.2, buybackYield: 0.8, payoutRatio: 34, vol: 16.5, pnlPct: 34.2, shares: 850, stShareRatio: 0.10, subTicker: `COST`, subName: `Costco Wholesale`, corr: 0.79, trackingErr: 0.55 },
-      { ticker: `SHW`, name: `The Sherwin-Williams Co`, sector: `Materials`, djia: true, mcap: 88.4, ev: 98.6, price: 349.60, divYield: 0.82, fcfEv: 3.1, buybackYield: 1.4, payoutRatio: 25, vol: 20.6, pnlPct: -8.4, shares: 210, stShareRatio: 0.45, subTicker: `PPG`, subName: `PPG Industries`, corr: 0.84, trackingErr: 0.51 },
-      { ticker: `MSFT`, name: `Microsoft Corporation`, sector: `Information Technology`, djia: true, mcap: 3180.0, ev: 3198.0, price: 428.40, divYield: 0.78, fcfEv: 2.4, buybackYield: 0.7, payoutRatio: 24, vol: 21.0, pnlPct: 18.3, shares: 280, stShareRatio: 0.10, subTicker: `ORCL`, subName: `Oracle Corp`, corr: 0.78, trackingErr: 0.66 },
-      { ticker: `V`, name: `Visa Inc`, sector: `Financials`, djia: true, mcap: 618.0, ev: 626.4, price: 314.20, divYield: 0.75, fcfEv: 3.3, buybackYield: 2.5, payoutRatio: 21, vol: 17.4, pnlPct: 16.9, shares: 290, stShareRatio: 0.15, subTicker: `MA`, subName: `Mastercard Inc`, corr: 0.94, trackingErr: 0.28 },
-      { ticker: `CRM`, name: `Salesforce Inc`, sector: `Information Technology`, djia: true, mcap: 304.0, ev: 301.2, price: 318.20, divYield: 0.50, fcfEv: 4.2, buybackYield: 2.1, payoutRatio: 16, vol: 28.2, pnlPct: -9.6, shares: 260, stShareRatio: 0.50, subTicker: `NOW`, subName: `ServiceNow Inc`, corr: 0.81, trackingErr: 0.63 },
-      { ticker: `AAPL`, name: `Apple Inc`, sector: `Information Technology`, djia: true, mcap: 3480.0, ev: 3512.0, price: 229.80, divYield: 0.44, fcfEv: 3.1, buybackYield: 2.9, payoutRatio: 15, vol: 22.1, pnlPct: 24.8, shares: 480, stShareRatio: 0.10, subTicker: `MSFT`, subName: `Microsoft Corp`, corr: 0.76, trackingErr: 0.72 },
-      { ticker: `NVDA`, name: `NVIDIA Corporation`, sector: `Information Technology`, djia: true, mcap: 3340.0, ev: 3315.0, price: 136.20, divYield: 0.03, fcfEv: 2.1, buybackYield: 1.0, payoutRatio: 2, vol: 41.5, pnlPct: 46.5, shares: 760, stShareRatio: 0.10, subTicker: `AVGO`, subName: `Broadcom Inc`, corr: 0.83, trackingErr: 0.88 },
-      { ticker: `AMZN`, name: `Amazon.com Inc`, sector: `Consumer Discretionary`, djia: true, mcap: 2280.0, ev: 2342.0, price: 216.40, divYield: 0.00, fcfEv: 2.3, buybackYield: 0.0, payoutRatio: 0, vol: 27.9, pnlPct: 29.4, shares: 440, stShareRatio: 0.10, subTicker: `GOOGL`, subName: `Alphabet Inc`, corr: 0.79, trackingErr: 0.74 },
-      { ticker: `BA`, name: `The Boeing Company`, sector: `Industrials`, djia: true, mcap: 118.4, ev: 162.8, price: 158.40, divYield: 0.00, fcfEv: -1.8, buybackYield: 0.0, payoutRatio: 0, vol: 34.8, pnlPct: -21.5, shares: 480, stShareRatio: 0.60, subTicker: `RTX`, subName: `RTX Corporation`, corr: 0.70, trackingErr: 0.91 },
-
-      // --- 20 Expanded Mega-Cap / High-EV Non-DJIA Equities ---
-      { ticker: `MO`, name: `Altria Group Inc`, sector: `Consumer Staples`, djia: false, mcap: 91.2, ev: 114.6, price: 53.40, divYield: 7.64, fcfEv: 7.9, buybackYield: 2.1, payoutRatio: 78, vol: 17.8, pnlPct: 11.4, shares: 1150, stShareRatio: 0.20, subTicker: `PM`, subName: `Philip Morris Intl`, corr: 0.75, trackingErr: 0.64 },
-      { ticker: `PFE`, name: `Pfizer Inc`, sector: `Health Care`, djia: false, mcap: 146.2, ev: 198.4, price: 25.80, divYield: 6.51, fcfEv: 5.2, buybackYield: 0.0, payoutRatio: 67, vol: 25.4, pnlPct: -19.8, shares: 2600, stShareRatio: 0.55, subTicker: `MRK`, subName: `Merck & Co Inc`, corr: 0.76, trackingErr: 0.65 },
-      { ticker: `F`, name: `Ford Motor Company`, sector: `Consumer Discretionary`, djia: false, mcap: 43.2, ev: 148.5, price: 10.80, divYield: 5.56, fcfEv: 4.9, buybackYield: 0.4, payoutRatio: 42, vol: 31.2, pnlPct: -16.4, shares: 5200, stShareRatio: 0.50, subTicker: `GM`, subName: `General Motors Co`, corr: 0.84, trackingErr: 0.61 },
-      { ticker: `UPS`, name: `United Parcel Service`, sector: `Industrials`, djia: false, mcap: 108.4, ev: 126.2, price: 126.40, divYield: 5.16, fcfEv: 4.6, buybackYield: 0.6, payoutRatio: 74, vol: 24.8, pnlPct: -17.3, shares: 620, stShareRatio: 0.50, subTicker: `FDX`, subName: `FedEx Corporation`, corr: 0.87, trackingErr: 0.52 },
-      { ticker: `T`, name: `AT&T Inc`, sector: `Communication Services`, djia: false, mcap: 162.0, ev: 294.4, price: 22.60, divYield: 4.91, fcfEv: 6.4, buybackYield: 0.0, payoutRatio: 50, vol: 19.6, pnlPct: 14.2, shares: 2800, stShareRatio: 0.25, subTicker: `VZ`, subName: `Verizon Communications`, corr: 0.86, trackingErr: 0.48 },
-      { ticker: `CVS`, name: `CVS Health Corporation`, sector: `Health Care`, djia: false, mcap: 72.1, ev: 138.4, price: 57.10, divYield: 4.66, fcfEv: 6.8, buybackYield: 0.0, payoutRatio: 44, vol: 28.9, pnlPct: -23.1, shares: 1300, stShareRatio: 0.60, subTicker: `CI`, subName: `The Cigna Group`, corr: 0.79, trackingErr: 0.69 },
-      { ticker: `BMY`, name: `Bristol-Myers Squibb`, sector: `Health Care`, djia: false, mcap: 112.4, ev: 154.0, price: 55.20, divYield: 4.49, fcfEv: 8.1, buybackYield: 0.5, payoutRatio: 41, vol: 23.1, pnlPct: -10.5, shares: 1350, stShareRatio: 0.45, subTicker: `GILD`, subName: `Gilead Sciences`, corr: 0.77, trackingErr: 0.63 },
-      { ticker: `DUK`, name: `Duke Energy Corporation`, sector: `Utilities`, djia: false, mcap: 88.2, ev: 168.4, price: 113.80, divYield: 3.67, fcfEv: 2.9, buybackYield: 0.0, payoutRatio: 69, vol: 16.2, pnlPct: -5.4, shares: 640, stShareRatio: 0.35, subTicker: `SO`, subName: `The Southern Company`, corr: 0.90, trackingErr: 0.34 },
-      { ticker: `ABBV`, name: `AbbVie Inc`, sector: `Health Care`, djia: false, mcap: 318.0, ev: 376.4, price: 179.80, divYield: 3.65, fcfEv: 5.3, buybackYield: 0.8, payoutRatio: 55, vol: 20.4, pnlPct: 9.5, shares: 410, stShareRatio: 0.20, subTicker: `AMGN`, subName: `Amgen Inc`, corr: 0.76, trackingErr: 0.61 },
-      { ticker: `PEP`, name: `PepsiCo Inc`, sector: `Consumer Staples`, djia: false, mcap: 212.4, ev: 252.1, price: 154.20, divYield: 3.52, fcfEv: 3.6, buybackYield: 0.7, payoutRatio: 67, vol: 15.8, pnlPct: -11.9, shares: 520, stShareRatio: 0.45, subTicker: `KO`, subName: `Coca-Cola Co`, corr: 0.84, trackingErr: 0.46 },
-      { ticker: `XOM`, name: `Exxon Mobil Corporation`, sector: `Energy`, djia: false, mcap: 512.0, ev: 534.2, price: 116.40, divYield: 3.40, fcfEv: 6.6, buybackYield: 3.8, payoutRatio: 46, vol: 21.7, pnlPct: 7.8, shares: 680, stShareRatio: 0.20, subTicker: `CVX`, subName: `Chevron Corp`, corr: 0.89, trackingErr: 0.42 },
-      { ticker: `TGT`, name: `Target Corporation`, sector: `Consumer Staples`, djia: false, mcap: 61.2, ev: 76.4, price: 132.40, divYield: 3.38, fcfEv: 5.1, buybackYield: 1.5, payoutRatio: 47, vol: 27.4, pnlPct: -15.6, shares: 560, stShareRatio: 0.50, subTicker: `WMT`, subName: `Walmart Inc`, corr: 0.73, trackingErr: 0.75 },
-      { ticker: `SO`, name: `The Southern Company`, sector: `Utilities`, djia: false, mcap: 94.0, ev: 158.2, price: 85.90, divYield: 3.35, fcfEv: 2.7, buybackYield: 0.0, payoutRatio: 70, vol: 15.9, pnlPct: 6.1, shares: 780, stShareRatio: 0.25, subTicker: `DUK`, subName: `Duke Energy Corp`, corr: 0.90, trackingErr: 0.34 },
-      { ticker: `MDT`, name: `Medtronic plc`, sector: `Health Care`, djia: false, mcap: 108.2, ev: 124.6, price: 84.20, divYield: 3.33, fcfEv: 4.5, buybackYield: 1.9, payoutRatio: 51, vol: 18.4, pnlPct: -8.9, shares: 810, stShareRatio: 0.40, subTicker: `SYK`, subName: `Stryker Corp`, corr: 0.78, trackingErr: 0.58 },
-      { ticker: `TXN`, name: `Texas Instruments Inc`, sector: `Information Technology`, djia: false, mcap: 178.4, ev: 186.2, price: 194.60, divYield: 2.80, fcfEv: 2.6, buybackYield: 0.9, payoutRatio: 82, vol: 24.6, pnlPct: -6.7, shares: 390, stShareRatio: 0.45, subTicker: `ADI`, subName: `Analog Devices Inc`, corr: 0.91, trackingErr: 0.39 },
-      { ticker: `NEE`, name: `NextEra Energy Inc`, sector: `Utilities`, djia: false, mcap: 152.0, ev: 232.4, price: 74.10, divYield: 2.78, fcfEv: 2.1, buybackYield: 0.0, payoutRatio: 59, vol: 22.9, pnlPct: -9.2, shares: 940, stShareRatio: 0.45, subTicker: `DUK`, subName: `Duke Energy Corp`, corr: 0.81, trackingErr: 0.56 },
-      { ticker: `LMT`, name: `Lockheed Martin Corp`, sector: `Industrials`, djia: false, mcap: 118.2, ev: 136.4, price: 496.80, divYield: 2.66, fcfEv: 4.8, buybackYield: 2.8, payoutRatio: 48, vol: 18.6, pnlPct: -7.8, shares: 160, stShareRatio: 0.40, subTicker: `RTX`, subName: `RTX Corporation`, corr: 0.83, trackingErr: 0.52 },
-      { ticker: `QCOM`, name: `Qualcomm Inc`, sector: `Information Technology`, djia: false, mcap: 176.4, ev: 180.2, price: 158.40, divYield: 2.15, fcfEv: 6.2, buybackYield: 2.4, payoutRatio: 32, vol: 30.8, pnlPct: -13.4, shares: 460, stShareRatio: 0.55, subTicker: `AVGO`, subName: `Broadcom Inc`, corr: 0.79, trackingErr: 0.77 },
-      { ticker: `ADBE`, name: `Adobe Inc`, sector: `Information Technology`, djia: false, mcap: 212.0, ev: 210.4, price: 478.20, divYield: 0.00, fcfEv: 4.4, buybackYield: 3.1, payoutRatio: 0, vol: 29.7, pnlPct: -14.8, shares: 170, stShareRatio: 0.55, subTicker: `CRM`, subName: `Salesforce Inc`, corr: 0.82, trackingErr: 0.61 },
-      { ticker: `INTC`, name: `Intel Corporation`, sector: `Information Technology`, djia: false, mcap: 98.4, ev: 132.6, price: 22.80, divYield: 0.00, fcfEv: -3.1, buybackYield: 0.0, payoutRatio: 0, vol: 43.2, pnlPct: -31.2, shares: 3100, stShareRatio: 0.65, subTicker: `TXN`, subName: `Texas Instruments`, corr: 0.67, trackingErr: 0.96 }
+    const dataset = [
+      { ticker: "VZ", name: "Verizon Communications", price: 42.10, low52: 38.00, high52: 45.50, yield: 6.80, ev: 185.2, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "PFE", name: "Pfizer Inc", price: 28.50, low52: 25.20, high52: 34.00, yield: 6.20, ev: 162.4, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "DOW", name: "Dow Inc", price: 51.20, low52: 48.00, high52: 60.50, yield: 5.80, ev: 54.1, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "UPS", name: "United Parcel Service", price: 132.40, low52: 125.00, high52: 160.00, yield: 5.80, ev: 122.8, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "T", name: "AT&T Inc", price: 18.90, low52: 16.50, high52: 22.10, yield: 5.40, ev: 142.0, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "BMY", name: "Bristol-Myers Squibb", price: 52.80, low52: 48.20, high52: 62.00, yield: 4.80, ev: 110.5, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "CVX", name: "Chevron Corp", price: 154.20, low52: 142.00, high52: 172.00, yield: 4.30, ev: 298.6, is_dog: true, is_harvest: true, is_tactician: false, target: "NVDA" },
+      { ticker: "MMM", name: "3M Company", price: 128.50, low52: 115.00, high52: 140.00, yield: 4.20, ev: 72.3, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "PEP", name: "PepsiCo Inc", price: 162.30, low52: 155.00, high52: 182.00, yield: 3.30, ev: 242.1, is_dog: true, is_harvest: true, is_tactician: false, target: "NVDA" },
+      { ticker: "XOM", name: "Exxon Mobil Corp", price: 118.40, low52: 102.00, high52: 126.00, yield: 3.30, ev: 482.0, is_dog: true, is_harvest: false, is_tactician: false, target: "Hold" },
+      { ticker: "JNJ", name: "Johnson & Johnson", price: 152.10, low52: 144.00, high52: 168.00, yield: 3.20, ev: 380.5, is_dog: true, is_harvest: true, is_tactician: false, target: "NVDA" },
+      { ticker: "KO", name: "The Coca-Cola Co", price: 62.40, low52: 58.00, high52: 68.00, yield: 3.10, ev: 285.2, is_dog: true, is_harvest: true, is_tactician: false, target: "NVDA" },
+      { ticker: "CSCO", name: "Cisco Systems", price: 48.90, low52: 45.00, high52: 56.00, yield: 3.10, ev: 198.4, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "MCD", name: "McDonald's Corp", price: 292.00, low52: 270.00, high52: 312.00, yield: 2.40, ev: 235.0, is_dog: true, is_harvest: true, is_tactician: false, target: "NVDA" },
+      { ticker: "INTC", name: "Intel Corp", price: 22.40, low52: 18.50, high52: 36.00, yield: 2.40, ev: 98.2, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "TXN", name: "Texas Instruments", price: 172.00, low52: 158.00, high52: 210.00, yield: 2.30, ev: 162.0, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "AMGN", name: "Amgen Inc", price: 280.00, low52: 260.00, high52: 330.00, yield: 2.20, ev: 185.0, is_dog: true, is_harvest: true, is_tactician: false, target: "NVDA" },
+      { ticker: "MRK", name: "Merck & Co", price: 98.50, low52: 92.00, high52: 132.00, yield: 2.10, ev: 265.0, is_dog: true, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "LLY", name: "Eli Lilly & Co", price: 780.00, low52: 720.00, high52: 950.00, yield: 2.10, ev: 710.0, is_dog: true, is_harvest: false, is_tactician: false, target: "Hold" },
+      { ticker: "AAPL", name: "Apple Inc", price: 230.00, low52: 170.00, high52: 238.00, yield: 2.10, ev: 3450.0, is_dog: true, is_harvest: false, is_tactician: false, target: "Hold" },
+      { ticker: "FI", name: "Fiserv Inc", price: 115.00, low52: 105.00, high52: 160.00, yield: 0.00, ev: 82.0, is_dog: false, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "RDDT", name: "Reddit Inc", price: 54.00, low52: 45.00, high52: 85.00, yield: 0.00, ev: 8.5, is_dog: false, is_harvest: true, is_tactician: true, target: "NVDA" },
+      { ticker: "ALNY", name: "Alnylam Pharma", price: 210.00, low52: 180.00, high52: 290.00, yield: 0.00, ev: 26.0, is_dog: false, is_harvest: true, is_tactician: true, target: "NVDA" }
     ];
 
-    // Enrich stocks with deterministic lot-level schedule, P&L$, and Hybrid TLH Score
-    const STOCKS = RAW_STOCKS.map(function (s) {
-      const mktVal = s.price * s.shares;
-      const avgCost = s.price / (1 + s.pnlPct / 100);
-      const totalCost = avgCost * s.shares;
-      const pnlDollar = mktVal - totalCost;
-      const isDog = s.divYield >= 2.50;
-      const isTlh = s.pnlPct <= -5.0;
-      let qual = `mon`;
-      if (isDog && isTlh) qual = `dual`;
-      else if (isDog) qual = `dog`;
-      else if (isTlh) qual = `tlh`;
+    let currentCutoff = 10;
+    let currentStrategyFilter = 'all';
 
-      // TaxSmart-inspired hybrid TLH Priority Score (0-100)
-      const lossDepthScore = s.pnlPct < 0 ? Math.min(48, Math.abs(s.pnlPct) * 1.65) : 0;
-      const volScore = s.pnlPct < 0 ? Math.min(20, (s.vol - 12) * 0.65) : Math.min(8, (s.vol - 12) * 0.2);
-      const stBonus = s.pnlPct < 0 ? Math.round(s.stShareRatio * 20) : 0;
-      const yieldBonus = isDog && isTlh ? Math.min(12, s.divYield * 2.1) : 0;
-      const harvestScore = Math.max(4, Math.min(99, Math.round(lossDepthScore + volScore + stBonus + yieldBonus)));
-
-      // Dual-Box Composite Score for ranking
-      const dualScore = Math.round((s.divYield * 12) + (isTlh ? Math.abs(s.pnlPct) * 1.4 : 0) + (s.fcfEv * 2.5) + (s.ev > 150 ? 6 : 0));
-
-      // Build 3 realistic tax lots summing exactly to shares & totalCost
-      const lot1Shares = Math.round(s.shares * (1 - s.stShareRatio) * 0.6);
-      const lot2Shares = Math.round(s.shares * (1 - s.stShareRatio) * 0.4);
-      const lot3Shares = s.shares - lot1Shares - lot2Shares;
-
-      // Spread cost basis across lots so recent/ST lot captures higher basis in loss positions
-      const spreadFactor = s.pnlPct < 0 ? 0.07 : -0.06;
-      const lot1Basis = +(avgCost * (1 - spreadFactor)).toFixed(2);
-      const lot2Basis = +(avgCost * (1 - spreadFactor * 0.25)).toFixed(2);
-      const remainingCost = totalCost - (lot1Shares * lot1Basis) - (lot2Shares * lot2Basis);
-      const lot3Basis = lot3Shares > 0 ? +(remainingCost / lot3Shares).toFixed(2) : avgCost;
-
-      const lots = [
-        { id: `Lot A`, date: `2023-05-18`, term: `Long-Term`, shares: lot1Shares, basis: lot1Basis },
-        { id: `Lot B`, date: `2024-11-12`, term: `Long-Term`, shares: lot2Shares, basis: lot2Basis },
-        { id: `Lot C`, date: `2026-04-22`, term: `Short-Term`, shares: lot3Shares, basis: lot3Basis }
-      ].map(function (lot) {
-        const lotVal = lot.shares * s.price;
-        const lotCost = lot.shares * lot.basis;
-        const lotPnlDollar = lotVal - lotCost;
-        const lotPnlPct = lotCost > 0 ? (lotPnlDollar / lotCost) * 100 : 0;
-        return {
-          id: lot.id,
-          date: lot.date,
-          term: lot.term,
-          shares: lot.shares,
-          basis: lot.basis,
-          pnlDollar: lotPnlDollar,
-          pnlPct: lotPnlPct
-        };
-      });
-
-      return {
-        ticker: s.ticker,
-        name: s.name,
-        sector: s.sector,
-        djia: s.djia,
-        mcap: s.mcap,
-        ev: s.ev,
-        netDebt: +(s.ev - s.mcap).toFixed(1),
-        price: s.price,
-        divYield: s.divYield,
-        fcfEv: s.fcfEv,
-        buybackYield: s.buybackYield,
-        shareholderYield: +(s.divYield + s.buybackYield).toFixed(2),
-        payoutRatio: s.payoutRatio,
-        vol: s.vol,
-        pnlPct: s.pnlPct,
-        shares: s.shares,
-        mktVal: mktVal,
-        pnlDollar: pnlDollar,
-        stShareRatio: s.stShareRatio,
-        qual: qual,
-        harvestScore: harvestScore,
-        dualScore: dualScore,
-        subTicker: s.subTicker,
-        subName: s.subName,
-        corr: s.corr,
-        trackingErr: s.trackingErr,
-        lots: lots
-      };
-    });
-
-    // =========================================================================
-    // 2. APPLICATION STATE & SHIM PERSISTENCE
-    // =========================================================================
-    const DEFAULT_STATE = {
-      topX: 10,
-      qualFilter: `all`,
-      universeScope: `all50`,
-      rankBy: `yield`,
-      minMcap: 50,
-      minEv: 50,
-      minYield: 0,
-      minLossDepth: 0,
-      sector: `all`,
-      search: ``,
-      taxRateSt: 0.408,
-      taxRateLt: 0.238,
-      sellFraction: 1,
-      sortCol: `divYield`,
-      sortDir: `desc`,
-      barChartMode: `yield`,
-      selectedTicker: `CVX`,
-      stagedTickers: [`VZ`, `CVX`, `UNH`, `MRK`],
-      realizedGains: 120000
-    };
-
-    let appState = Object.assign({}, DEFAULT_STATE, { stagedTickers: DEFAULT_STATE.stagedTickers.slice() });
-    let scatterChartInstance = null;
-    let barChartInstance = null;
-    let currentDisplayRows = [];
-
-    function saveState() {
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
-          window.notebookAppApi.setAppState(appState).catch(function () {});
-        }
-      } catch (e) {}
+    function calculateRangePct(price, low, high) {
+      if (high === low) return 50;
+      let pct = ((price - low) / (high - low)) * 100;
+      return Math.min(Math.max(pct, 0), 100);
     }
 
-    function readCssVar(name) {
-      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    }
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = '';
 
-    // =========================================================================
-    // 3. FILTERING, RANKING & SORTING ENGINE
-    // =========================================================================
-    function getQualLabel(qual) {
-      if (qual === `dual`) return `Dual-Box`;
-      if (qual === `dog`) return `High-Cap Dog`;
-      if (qual === `tlh`) return `TLH Candidate`;
-      return `Monitor`;
-    }
+      let filtered = dataset.slice(0, currentCutoff);
+      const searchVal = document.getElementById('search-box').value.toLowerCase();
 
-    function getQualClass(qual) {
-      if (qual === `dual`) return `qual-dual`;
-      if (qual === `dog`) return `qual-dog`;
-      if (qual === `tlh`) return `qual-tlh`;
-      return `qual-mon`;
-    }
+      filtered = filtered.filter(item => {
+        const matchesSearch = item.ticker.toLowerCase().includes(searchVal) || item.name.toLowerCase().includes(searchVal);
+        
+        if (!matchesSearch) return false;
 
-    function getFilteredAndRankedStocks() {
-      const q = (appState.search || ``).trim().toLowerCase();
-
-      const filtered = STOCKS.filter(function (s) {
-        if (appState.universeScope === `djia30` && !s.djia) return false;
-        if (appState.qualFilter !== `all` && s.qual !== appState.qualFilter) return false;
-        if (s.mcap < appState.minMcap) return false;
-        if (s.ev < appState.minEv) return false;
-        if (s.divYield < appState.minYield) return false;
-        if (appState.minLossDepth > 0 && s.pnlPct > -appState.minLossDepth) return false;
-        if (appState.sector !== `all` && s.sector !== appState.sector) return false;
-        if (q) {
-          const hay = (s.ticker + ` ` + s.name + ` ` + s.sector).toLowerCase();
-          if (hay.indexOf(q) === -1) return false;
+        if (currentStrategyFilter === 'both') {
+          return item.is_dog && item.is_harvest;
+        } else if (currentStrategyFilter === 'dogs') {
+          return item.is_dog;
+        } else if (currentStrategyFilter === 'harvest') {
+          return item.is_harvest;
+        } else if (currentStrategyFilter === 'tactician') {
+          return item.is_tactician;
         }
         return true;
       });
 
-      // Rank by primary ranking metric BEFORE slicing Top X
-      const ranked = filtered.slice().sort(function (a, b) {
-        if (appState.rankBy === `yield`) return b.divYield - a.divYield;
-        if (appState.rankBy === `dualScore`) return b.dualScore - a.dualScore;
-        if (appState.rankBy === `harvestScore`) return b.harvestScore - a.harvestScore;
-        if (appState.rankBy === `ev`) return b.ev - a.ev;
-        if (appState.rankBy === `mcap`) return b.mcap - a.mcap;
-        if (appState.rankBy === `lossDepth`) return a.pnlPct - b.pnlPct;
-        return b.divYield - a.divYield;
-      });
+      filtered.forEach(row => {
+        const rangePct = calculateRangePct(row.price, row.low52, row.high52);
 
-      const sliced = appState.topX === `all` ? ranked : ranked.slice(0, Number(appState.topX));
-
-      // Apply interactive column sort to displayed Top X basket
-      const dir = appState.sortDir === `asc` ? 1 : -1;
-      const sorted = sliced.slice().sort(function (a, b) {
-        const col = appState.sortCol;
-        if (col === `ticker` || col === `qual`) {
-          return a[col].localeCompare(b[col]) * dir;
-        }
-        return (a[col] - b[col]) * dir;
-      });
-
-      return { filteredCount: filtered.length, displayRows: sorted };
-    }
-
-    // =========================================================================
-    // 4. FORMATTING HELPERS
-    // =========================================================================
-    function fmtCurrency(val, showPlus) {
-      const abs = Math.abs(Math.round(val));
-      const str = `$` + abs.toLocaleString(`en-US`);
-      if (val < 0) return `-` + str;
-      if (showPlus && val > 0) return `+` + str;
-      return str;
-    }
-
-    function fmtBillions(val) {
-      return `$` + val.toFixed(1) + `B`;
-    }
-
-    function fmtPct(val, showPlus) {
-      const str = Math.abs(val).toFixed(2) + `%`;
-      if (val < 0) return `-` + str;
-      if (showPlus && val > 0) return `+` + str;
-      return str;
-    }
-
-    function calcPositionTaxSavings(stock, fraction) {
-      if (stock.pnlDollar >= 0) return 0;
-      const totalLoss = Math.abs(stock.pnlDollar) * fraction;
-      // Blend short-term and long-term savings weighted by lot mix (or prioritized ST lot)
-      const blendedRate = (stock.stShareRatio * appState.taxRateSt) + ((1 - stock.stShareRatio) * appState.taxRateLt);
-      return totalLoss * blendedRate;
-    }
-
-    // =========================================================================
-    // 5. RENDER PIPELINE
-    // =========================================================================
-    function renderAll() {
-      syncControlDomFromState();
-      const result = getFilteredAndRankedStocks();
-      currentDisplayRows = result.displayRows;
-
-      renderKpis(currentDisplayRows, result.filteredCount);
-      renderTable(currentDisplayRows, result.filteredCount);
-      renderCharts(currentDisplayRows);
-      renderInspector();
-      renderLedger();
-    }
-
-    function syncControlDomFromState() {
-      // Top X buttons
-      [`10`, `20`, `50`, `all`].forEach(function (v) {
-        const el = document.getElementById(`topx-` + v);
-        if (el) el.classList.toggle(`active`, String(appState.topX) === v);
-      });
-
-      // Qual filter buttons
-      [`all`, `dual`, `dog`, `tlh`].forEach(function (v) {
-        const el = document.getElementById(`qual-` + v);
-        if (el) el.classList.toggle(`active`, appState.qualFilter === v);
-      });
-
-      // Universe scope
-      [`all50`, `djia30`].forEach(function (v) {
-        const el = document.getElementById(`univ-` + v);
-        if (el) el.classList.toggle(`active`, appState.universeScope === v);
-      });
-
-      // Sell fraction
-      [25, 50, 100].forEach(function (v) {
-        const el = document.getElementById(`frac-` + v);
-        if (el) el.classList.toggle(`active`, Math.round(appState.sellFraction * 100) === v);
-      });
-
-      // Chart mode
-      const cmYield = document.getElementById(`chartmode-yield`);
-      const cmSector = document.getElementById(`chartmode-sector`);
-      if (cmYield) cmYield.classList.toggle(`active`, appState.barChartMode === `yield`);
-      if (cmSector) cmSector.classList.toggle(`active`, appState.barChartMode === `sector`);
-
-      // Dropdowns & inputs
-      const rankSel = document.getElementById(`select-rankby`);
-      if (rankSel) rankSel.value = appState.rankBy;
-
-      const secSel = document.getElementById(`select-sector`);
-      if (secSel) secSel.value = appState.sector;
-
-      const stSel = document.getElementById(`select-st-rate`);
-      if (stSel) stSel.value = appState.taxRateSt.toFixed(3);
-
-      const ltSel = document.getElementById(`select-lt-rate`);
-      if (ltSel) ltSel.value = appState.taxRateLt.toFixed(3);
-
-      const searchEl = document.getElementById(`input-search`);
-      if (searchEl && searchEl.value !== appState.search) searchEl.value = appState.search;
-
-      const clearBtn = document.getElementById(`btn-clear-search`);
-      if (clearBtn) clearBtn.style.visibility = appState.search ? `visible` : `hidden`;
-
-      const gainsEl = document.getElementById(`input-realized-gains`);
-      if (gainsEl && Number(gainsEl.value) !== appState.realizedGains) gainsEl.value = appState.realizedGains;
-
-      // Sliders & numeric labels
-      const sMcap = document.getElementById(`slider-mcap`);
-      const iMcap = document.getElementById(`input-mcap`);
-      const lMcap = document.getElementById(`lbl-mcap`);
-      if (sMcap) sMcap.value = Math.min(500, appState.minMcap);
-      if (iMcap) iMcap.value = appState.minMcap;
-      if (lMcap) lMcap.textContent = `$` + appState.minMcap + `B`;
-
-      const sEv = document.getElementById(`slider-ev`);
-      const iEv = document.getElementById(`input-ev`);
-      const lEv = document.getElementById(`lbl-ev`);
-      if (sEv) sEv.value = Math.min(500, appState.minEv);
-      if (iEv) iEv.value = appState.minEv;
-      if (lEv) lEv.textContent = `$` + appState.minEv + `B`;
-
-      const sYield = document.getElementById(`slider-yield`);
-      const iYield = document.getElementById(`input-yield`);
-      const lYield = document.getElementById(`lbl-yield`);
-      if (sYield) sYield.value = Math.min(6, appState.minYield);
-      if (iYield) iYield.value = appState.minYield;
-      if (lYield) lYield.textContent = Number(appState.minYield).toFixed(1) + `%`;
-
-      const sLoss = document.getElementById(`slider-loss`);
-      const iLoss = document.getElementById(`input-loss`);
-      const lLoss = document.getElementById(`lbl-loss`);
-      if (sLoss) sLoss.value = Math.min(30, appState.minLossDepth);
-      if (iLoss) iLoss.value = appState.minLossDepth;
-      if (lLoss) lLoss.textContent = appState.minLossDepth + `%`;
-    }
-
-    function renderKpis(rows, filteredCount) {
-      const kpiCount = document.getElementById(`kpi-count`);
-      const kpiCountSub = document.getElementById(`kpi-count-sub`);
-      const kpiYield = document.getElementById(`kpi-yield`);
-      const kpiYieldSub = document.getElementById(`kpi-yield-sub`);
-      const kpiLoss = document.getElementById(`kpi-loss`);
-      const kpiLossSub = document.getElementById(`kpi-loss-sub`);
-      const kpiEv = document.getElementById(`kpi-ev`);
-      const kpiEvSub = document.getElementById(`kpi-ev-sub`);
-      const meta = document.getElementById(`active-status-meta`);
-
-      const totalUniverse = appState.universeScope === `djia30` ? 30 : 50;
-      const dualN = rows.filter(function (r) { return r.qual === `dual`; }).length;
-      const dogN = rows.filter(function (r) { return r.qual === `dog`; }).length;
-      const tlhN = rows.filter(function (r) { return r.qual === `tlh`; }).length;
-
-      if (kpiCount) kpiCount.textContent = rows.length + ` / ` + filteredCount;
-      if (kpiCountSub) kpiCountSub.textContent = dualN + ` Dual-Box · ` + dogN + ` Dogs · ` + tlhN + ` TLH (of ` + totalUniverse + `)`;
-
-      if (rows.length === 0) {
-        if (kpiYield) kpiYield.textContent = `0.00%`;
-        if (kpiYieldSub) kpiYieldSub.textContent = `FCF/EV Yield: 0.00%`;
-        if (kpiLoss) kpiLoss.textContent = `$0`;
-        if (kpiLossSub) kpiLossSub.textContent = `Est. Tax Alpha: +$0`;
-        if (kpiEv) kpiEv.textContent = `$0.0B`;
-        if (kpiEvSub) kpiEvSub.textContent = `Mean Mkt Cap: $0.0B`;
-      } else {
-        const meanYield = rows.reduce(function (acc, r) { return acc + r.divYield; }, 0) / rows.length;
-        const meanFcfEv = rows.reduce(function (acc, r) { return acc + r.fcfEv; }, 0) / rows.length;
-        const meanEv = rows.reduce(function (acc, r) { return acc + r.ev; }, 0) / rows.length;
-        const meanMcap = rows.reduce(function (acc, r) { return acc + r.mcap; }, 0) / rows.length;
-
-        let lossPool = 0;
-        let taxAlpha = 0;
-        rows.forEach(function (r) {
-          if (r.pnlDollar < 0) {
-            lossPool += r.pnlDollar * appState.sellFraction;
-            taxAlpha += calcPositionTaxSavings(r, appState.sellFraction);
-          }
-        });
-
-        if (kpiYield) kpiYield.textContent = meanYield.toFixed(2) + `%`;
-        if (kpiYieldSub) kpiYieldSub.textContent = `Mean FCF/EV: ` + meanFcfEv.toFixed(2) + `% · DJIA Avg: 2.06%`;
-        if (kpiLoss) kpiLoss.textContent = fmtCurrency(lossPool, false);
-        if (kpiLossSub) kpiLossSub.textContent = `Est. Tax Alpha (` + Math.round(appState.sellFraction * 100) + `%): ` + fmtCurrency(taxAlpha, true);
-        if (kpiEv) kpiEv.textContent = fmtBillions(meanEv);
-        if (kpiEvSub) kpiEvSub.textContent = `Mean Mkt Cap: ` + fmtBillions(meanMcap);
-      }
-
-      if (meta) {
-        const topLabel = appState.topX === `all` ? `All` : `Top ` + appState.topX;
-        const univLabel = appState.universeScope === `djia30` ? `DJIA 30` : `Mega-Cap 50`;
-        meta.textContent = topLabel + ` · ` + univLabel + ` · MCap ≥ $` + appState.minMcap + `B · EV ≥ $` + appState.minEv + `B`;
-      }
-    }
-
-    function renderTable(rows, filteredCount) {
-      const tbody = document.getElementById(`screener-tbody`);
-      const empty = document.getElementById(`table-empty-state`);
-      const countMeta = document.getElementById(`table-count-meta`);
-
-      if (countMeta) {
-        countMeta.textContent = `Showing ` + rows.length + ` of ` + filteredCount + ` qualifying equities`;
-      }
-
-      // Update sort indicators
-      [`ticker`, `qual`, `mcap`, `ev`, `divYield`, `fcfEv`, `pnlPct`, `pnlDollar`, `harvestScore`].forEach(function (col) {
-        const ind = document.getElementById(`sort-` + col);
-        if (!ind) return;
-        if (appState.sortCol === col) {
-          ind.textContent = appState.sortDir === `asc` ? `▲` : `▼`;
+        let badgeHtml = '';
+        if (row.is_dog && row.is_harvest) {
+          badgeHtml = '<span class="badge badge-both">✓ BOTH (Dual Box)</span>';
+        } else if (row.is_dog) {
+          badgeHtml = '<span class="badge badge-dog">Dog Only</span>';
+        } else if (row.is_tactician) {
+          badgeHtml = '<span class="badge badge-tactician">Tactician Recovery</span>';
         } else {
-          ind.textContent = ``;
+          badgeHtml = '<span class="badge badge-none">Standard</span>';
         }
-      });
 
-      if (!tbody) return;
-      if (rows.length === 0) {
-        tbody.innerHTML = ``;
-        if (empty) empty.style.display = `block`;
-        return;
-      }
-      if (empty) empty.style.display = `none`;
-
-      const htmlRows = rows.map(function (s, idx) {
-        const isSelected = s.ticker === appState.selectedTicker;
-        const isStaged = appState.stagedTickers.indexOf(s.ticker) !== -1;
-        const pnlClass = s.pnlPct < 0 ? `pnl-neg` : `pnl-pos`;
-        const djiaBadge = s.djia ? `<span class="djia-stamp">DJIA</span>` : ``;
-        const scoreHigh = s.harvestScore >= 60 ? `high` : ``;
-        const stageBtnText = isStaged ? `Staged ✓` : `+ Stage`;
-        const stageBtnCls = isStaged ? `btn btn-primary btn-sm` : `btn btn-secondary btn-sm`;
-
-        return `<tr class="${isSelected ? `is-selected` : ``}" onclick="selectStock('${s.ticker}')">
-          <td class="num">${idx + 1}</td>
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${row.ticker}</strong></td>
+          <td>${row.name}</td>
+          <td>$${row.price.toFixed(2)}</td>
           <td>
-            <div class="ticker-cell">
-              <div class="ticker-top">
-                <span class="ticker-sym">${s.ticker}</span>
-                ${djiaBadge}
+            <div class="range-bar-container" title="Price: $${row.price.toFixed(2)} | 52W Low: $${row.low52.toFixed(2)} | 52W High: $${row.high52.toFixed(2)}">
+              <div class="range-labels">
+                <span>$${row.low52.toFixed(0)}</span>
+                <span>$${row.high52.toFixed(0)}</span>
               </div>
-              <span class="company-sub">${s.name} · ${s.sector}</span>
+              <div class="range-track">
+                <div class="range-fill" style="width: ${rangePct}%;"></div>
+                <div class="range-arrow" style="left: ${rangePct}%;">▲</div>
+              </div>
             </div>
           </td>
-          <td><span class="qual-tag ${getQualClass(s.qual)}">${getQualLabel(s.qual)}</span></td>
-          <td class="num">${fmtBillions(s.mcap)}</td>
-          <td class="num">${fmtBillions(s.ev)}</td>
-          <td class="num"><strong>${s.divYield.toFixed(2)}%</strong></td>
-          <td class="num">${s.fcfEv.toFixed(1)}%</td>
-          <td class="num ${pnlClass}">${fmtPct(s.pnlPct, true)}</td>
-          <td class="num ${pnlClass}">${fmtCurrency(s.pnlDollar, true)}</td>
-          <td class="num">
-            <div class="score-cell">
-              <div class="score-track"><div class="score-fill ${scoreHigh}" style="width: ${s.harvestScore}%"></div></div>
-              <span>${s.harvestScore}</span>
-            </div>
-          </td>
-          <td><span class="sub-pill">→ ${s.subTicker}</span></td>
-          <td class="num">
-            <button type="button" class="${stageBtnCls}" onclick="event.stopPropagation(); toggleStageTicker('${s.ticker}')">${stageBtnText}</button>
-          </td>
-        </tr>`;
+          <td><strong>${row.yield.toFixed(2)}%</strong></td>
+          <td>$${row.ev.toFixed(1)}B</td>
+          <td class="${row.is_dog ? 'check-yes' : 'check-no'}">${row.is_dog ? '✓ Yes' : '✗ No'}</td>
+          <td class="${row.is_harvest ? 'check-yes' : 'check-no'}">${row.is_harvest ? '✓ Yes' : '✗ No'}</td>
+          <td class="${row.is_tactician ? 'check-yes' : 'check-no'}">${row.is_tactician ? '✓ Yes' : '✗ No'}</td>
+          <td>${badgeHtml}</td>
+          <td><strong>${row.target}</strong></td>
+        `;
+        tbody.appendChild(tr);
       });
-
-      tbody.innerHTML = htmlRows.join(``);
     }
 
-    function renderCharts(rows) {
-      if (typeof Chart === `undefined`) return;
-
-      const cNavy = readCssVar(`--data-1`);
-      const cBrass = readCssVar(`--data-2`);
-      const cGreen = readCssVar(`--data-3`);
-      const cSlate = readCssVar(`--data-4`);
-      const cError = readCssVar(`--error`);
-      const cContext = readCssVar(`--data-context`);
-      const cRule = readCssVar(`--outline-variant`);
-      const cInk = readCssVar(`--on-surface`);
-      const cMuted = readCssVar(`--on-surface-variant`);
-
-      // 1. Scatter / Bubble Matrix (Dividend Yield vs Unrealized P&L)
-      const scatterEl = document.getElementById(`chart-scatter`);
-      if (scatterEl) {
-        const visibleSet = {};
-        rows.forEach(function (r) { visibleSet[r.ticker] = true; });
-
-        const groups = { dual: [], dog: [], tlh: [], mon: [], muted: [] };
-        STOCKS.forEach(function (s) {
-          const point = {
-            x: s.pnlPct,
-            y: s.divYield,
-            r: Math.max(5, Math.min(18, Math.sqrt(s.ev) * 0.48)),
-            ticker: s.ticker,
-            name: s.name,
-            ev: s.ev,
-            qual: getQualLabel(s.qual)
-          };
-          if (!visibleSet[s.ticker]) {
-            groups.muted.push(point);
-          } else {
-            groups[s.qual].push(point);
-          }
-        });
-
-        const datasets = [
-          { label: `Dual-Box (Dog + TLH)`, data: groups.dual, backgroundColor: cBrass, borderColor: cInk, borderWidth: 1.5 },
-          { label: `High-Cap Dog`, data: groups.dog, backgroundColor: cNavy, borderColor: cInk, borderWidth: 1 },
-          { label: `TLH Candidate`, data: groups.tlh, backgroundColor: cError, borderColor: cInk, borderWidth: 1 },
-          { label: `Core / Monitor`, data: groups.mon, backgroundColor: cSlate, borderColor: cInk, borderWidth: 1 },
-          { label: `Filtered Out`, data: groups.muted, backgroundColor: cContext, borderColor: cRule, borderWidth: 1 }
-        ];
-
-        if (scatterChartInstance) scatterChartInstance.destroy();
-        scatterChartInstance = new Chart(scatterEl.getContext(`2d`), {
-          type: `bubble`,
-          data: { datasets: datasets },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            onClick: function (evt, elements) {
-              if (elements && elements.length > 0) {
-                const el = elements[0];
-                const pt = datasets[el.datasetIndex].data[el.index];
-                if (pt && pt.ticker) selectStock(pt.ticker);
-              }
-            },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: function (ctx) {
-                    const p = ctx.raw;
-                    return p.ticker + ` (` + p.qual + `): Yield ` + p.y.toFixed(2) + `%, P&L ` + (p.x >= 0 ? `+` : ``) + p.x.toFixed(1) + `%, EV $` + p.ev.toFixed(0) + `B`;
-                  }
-                }
-              }
-            },
-            scales: {
-              x: {
-                title: { display: true, text: `Unrealized Gain / Loss (%)  [← Tax-Loss Harvest Zone]`, color: cMuted, font: { size: 11, weight: `600` } },
-                grid: { color: cRule },
-                ticks: { color: cMuted, callback: function (v) { return v + `%`; } }
-              },
-              y: {
-                title: { display: true, text: `Dividend Yield (%)  [↑ Dogs Zone]`, color: cMuted, font: { size: 11, weight: `600` } },
-                grid: { color: cRule },
-                beginAtZero: true,
-                ticks: { color: cMuted, callback: function (v) { return v.toFixed(1) + `%`; } }
-              }
-            }
-          }
-        });
-      }
-
-      // 2. Right Bar Chart (Yield vs FCF/EV OR Sector Mix)
-      const barEl = document.getElementById(`chart-bar`);
-      const barTitle = document.getElementById(`bar-chart-title`);
-      const barSub = document.getElementById(`bar-chart-sub`);
-      const barLegendNote = document.getElementById(`bar-legend-note`);
-
-      if (barEl) {
-        if (barChartInstance) barChartInstance.destroy();
-
-        if (appState.barChartMode === `yield`) {
-          if (barTitle) barTitle.textContent = `Top Screened Yield Comparison`;
-          if (barSub) barSub.textContent = `Dividend Yield (%) vs. FCF/EV Yield (%) across top active candidates`;
-          if (barLegendNote) barLegendNote.textContent = `Showing top ` + Math.min(10, rows.length) + ` active rows. Dark navy = Dividend Yield; Brass = FCF/EV Yield.`;
-
-          const topSlice = rows.slice(0, 10);
-          barChartInstance = new Chart(barEl.getContext(`2d`), {
-            type: `bar`,
-            data: {
-              labels: topSlice.map(function (r) { return r.ticker; }),
-              datasets: [
-                {
-                  label: `Dividend Yield (%)`,
-                  data: topSlice.map(function (r) { return r.divYield; }),
-                  backgroundColor: cNavy,
-                  borderRadius: 2
-                },
-                {
-                  label: `FCF / EV Yield (%)`,
-                  data: topSlice.map(function (r) { return r.fcfEv; }),
-                  backgroundColor: cBrass,
-                  borderRadius: 2
-                }
-              ]
-            },
-            options: {
-              indexAxis: `y`,
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { position: `top`, align: `start`, labels: { boxWidth: 10, color: cInk, font: { size: 11 } } }
-              },
-              scales: {
-                x: {
-                  grid: { color: cRule },
-                  ticks: { color: cMuted, callback: function (v) { return v + `%`; } }
-                },
-                y: {
-                  grid: { display: false },
-                  ticks: { color: cInk, font: { weight: `600`, size: 11 } }
-                }
-              }
-            }
-          });
-        } else {
-          if (barTitle) barTitle.textContent = `Sector Concentration Breakdown`;
-          if (barSub) barSub.textContent = `Active equity count & Dual-Box overlap by GICS sector`;
-          if (barLegendNote) barLegendNote.textContent = `Illustrates late-cycle defensive bias (Healthcare, Energy, Staples) vs. Tech.`;
-
-          const sectorMap = {};
-          rows.forEach(function (r) {
-            if (!sectorMap[r.sector]) sectorMap[r.sector] = { dual: 0, dog: 0, tlh: 0, mon: 0 };
-            sectorMap[r.sector][r.qual] += 1;
-          });
-          const sectors = Object.keys(sectorMap).sort(function (a, b) {
-            const sumA = sectorMap[a].dual + sectorMap[a].dog + sectorMap[a].tlh + sectorMap[a].mon;
-            const sumB = sectorMap[b].dual + sectorMap[b].dog + sectorMap[b].tlh + sectorMap[b].mon;
-            return sumB - sumA;
-          });
-
-          barChartInstance = new Chart(barEl.getContext(`2d`), {
-            type: `bar`,
-            data: {
-              labels: sectors,
-              datasets: [
-                { label: `Dual-Box`, data: sectors.map(function (sec) { return sectorMap[sec].dual; }), backgroundColor: cBrass },
-                { label: `High-Cap Dog`, data: sectors.map(function (sec) { return sectorMap[sec].dog; }), backgroundColor: cNavy },
-                { label: `TLH Candidate`, data: sectors.map(function (sec) { return sectorMap[sec].tlh; }), backgroundColor: cError },
-                { label: `Monitor`, data: sectors.map(function (sec) { return sectorMap[sec].mon; }), backgroundColor: cGreen }
-              ]
-            },
-            options: {
-              indexAxis: `y`,
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { position: `top`, align: `start`, labels: { boxWidth: 10, color: cInk, font: { size: 11 } } }
-              },
-              scales: {
-                x: { stacked: true, grid: { color: cRule }, ticks: { stepSize: 1, color: cMuted } },
-                y: { stacked: true, grid: { display: false }, ticks: { color: cInk, font: { size: 11 } } }
-              }
-            }
-          });
-        }
-      }
+    function setCutoff(val) {
+      currentCutoff = val;
+      document.querySelectorAll('.btn-group')[0].querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      renderTable();
     }
 
-    function renderInspector() {
-      let stock = STOCKS.find(function (s) { return s.ticker === appState.selectedTicker; });
-      if (!stock) stock = STOCKS[0];
-
-      const titleEl = document.getElementById(`insp-title`);
-      const subEl = document.getElementById(`insp-subtitle`);
-      const qualTag = document.getElementById(`insp-qual-tag`);
-      const stageBtn = document.getElementById(`insp-stage-btn`);
-      const evEl = document.getElementById(`insp-ev`);
-      const evSubEl = document.getElementById(`insp-ev-sub`);
-      const yEl = document.getElementById(`insp-yield`);
-      const ySubEl = document.getElementById(`insp-yield-sub`);
-      const scEl = document.getElementById(`insp-score`);
-      const volSubEl = document.getElementById(`insp-vol-sub`);
-      const lotsTbody = document.getElementById(`insp-lots-tbody`);
-
-      if (titleEl) titleEl.textContent = stock.ticker + ` — ` + stock.name;
-      if (subEl) subEl.textContent = stock.sector + ` · ` + (stock.djia ? `DJIA Constituent` : `Expanded Mega-Cap`) + ` · Price $` + stock.price.toFixed(2) + ` · ` + stock.shares.toLocaleString(`en-US`) + ` sh`;
-
-      if (qualTag) {
-        qualTag.className = `qual-tag ` + getQualClass(stock.qual);
-        qualTag.textContent = getQualLabel(stock.qual);
-      }
-
-      const isStaged = appState.stagedTickers.indexOf(stock.ticker) !== -1;
-      if (stageBtn) {
-        stageBtn.textContent = isStaged ? `Remove from Basket` : `Stage for Harvest`;
-        stageBtn.className = isStaged ? `btn btn-secondary btn-sm` : `btn btn-primary btn-sm`;
-      }
-
-      if (evEl) evEl.textContent = fmtBillions(stock.ev);
-      if (evSubEl) evSubEl.textContent = `MCap ` + fmtBillions(stock.mcap) + ` · Net Debt ` + (stock.netDebt >= 0 ? `+` : ``) + fmtBillions(stock.netDebt);
-      if (yEl) yEl.textContent = stock.divYield.toFixed(2) + `%`;
-      if (ySubEl) ySubEl.textContent = `Shareholder Yield: ` + stock.shareholderYield.toFixed(1) + `% · FCF/EV ` + stock.fcfEv.toFixed(1) + `%`;
-      if (scEl) scEl.textContent = stock.harvestScore + ` / 100`;
-      if (volSubEl) volSubEl.textContent = `Rolling Vol: ` + stock.vol.toFixed(1) + `% · Payout ` + stock.payoutRatio + `%`;
-
-      // Render Tax Lots (prioritizing Short-Term / deepest losses)
-      if (lotsTbody) {
-        const sortedLots = stock.lots.slice().sort(function (a, b) {
-          return a.pnlDollar - b.pnlDollar;
-        });
-        lotsTbody.innerHTML = sortedLots.map(function (lot, i) {
-          const pnlCls = lot.pnlDollar < 0 ? `pnl-neg` : `pnl-pos`;
-          const actionText = lot.pnlDollar < 0 ? (i === 0 ? `Priority Harvest` : `Eligible Harvest`) : `Hold (Embedded Gain)`;
-          const actionCls = lot.pnlDollar < 0 ? `qual-tlh` : `qual-mon`;
-          return `<tr>
-            <td><strong>${lot.id}</strong> <span style="color: var(--on-surface-variant);">(${lot.date})</span></td>
-            <td>${lot.term}</td>
-            <td class="num">${lot.shares.toLocaleString(`en-US`)}</td>
-            <td class="num">$${lot.basis.toFixed(2)}</td>
-            <td class="num ${pnlCls}">${fmtPct(lot.pnlPct, true)}</td>
-            <td class="num ${pnlCls}">${fmtCurrency(lot.pnlDollar, true)}</td>
-            <td><span class="qual-tag ${actionCls}">${actionText}</span></td>
-          </tr>`;
-        }).join(``);
-      }
-
-      // Render TaxSmart Partial-Sell & Substitute Simulation
-      const fracPct = Math.round(appState.sellFraction * 100);
-      const simTitle = document.getElementById(`insp-sim-title`);
-      const simSub = document.getElementById(`insp-sub-pair`);
-      const simShares = document.getElementById(`sim-shares`);
-      const simProceeds = document.getElementById(`sim-proceeds`);
-      const simLoss = document.getElementById(`sim-loss`);
-      const simSavings = document.getElementById(`sim-savings`);
-      const washNote = document.getElementById(`insp-wash-note`);
-
-      const sharesToSell = Math.round(stock.shares * appState.sellFraction);
-      const proceeds = sharesToSell * stock.price;
-      const lossHarvested = stock.pnlDollar < 0 ? stock.pnlDollar * appState.sellFraction : 0;
-      const estSavings = calcPositionTaxSavings(stock, appState.sellFraction);
-
-      if (simTitle) simTitle.textContent = `TaxSmart Scenario Simulation (` + fracPct + `% Harvest)`;
-      if (simSub) simSub.textContent = `Wash-Sale Substitute: ` + stock.subTicker + ` (` + stock.subName + ` · r = ` + stock.corr.toFixed(2) + `)`;
-      if (simShares) simShares.textContent = sharesToSell.toLocaleString(`en-US`);
-      if (simProceeds) simProceeds.textContent = fmtCurrency(proceeds, false);
-      if (simLoss) {
-        simLoss.textContent = lossHarvested < 0 ? fmtCurrency(lossHarvested, false) : `$0 (Gain Pos.)`;
-        simLoss.className = `mini-stat-val ` + (lossHarvested < 0 ? `pnl-neg` : ``);
-      }
-      if (simSavings) simSavings.textContent = fmtCurrency(estSavings, true);
-      if (washNote) {
-        washNote.textContent = stock.pnlDollar < 0
-          ? `IRS 30-day wash-sale window clear. Selling ` + sharesToSell.toLocaleString(`en-US`) + ` sh of ` + stock.ticker + ` and rotating proceeds into ` + stock.subTicker + ` maintains sector exposure with ~` + stock.trackingErr.toFixed(2) + `% estimated tracking error.`
-          : stock.ticker + ` currently carries an unrealized gain of ` + fmtPct(stock.pnlPct, true) + `. Evercore lot discipline recommends holding or gifting appreciated shares via Donor-Advised Fund rather than triggering taxable gains.`;
-      }
+    function setStrategyFilter(val) {
+      currentStrategyFilter = val;
+      document.querySelectorAll('.btn-group')[1].querySelectorAll('.btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      renderTable();
     }
 
-    function renderLedger() {
-      const listEl = document.getElementById(`ledger-list`);
-      const countEl = document.getElementById(`ledger-count`);
-      const fracNote = document.getElementById(`ledger-frac-note`);
-      const taxBeforeEl = document.getElementById(`tax-before`);
-      const taxHarvestedEl = document.getElementById(`tax-harvested`);
-      const taxAfterEl = document.getElementById(`tax-after`);
-      const taxTotalEl = document.getElementById(`tax-savings-total`);
-      const carryNoteEl = document.getElementById(`tax-carryforward-note`);
-
-      const stagedStocks = appState.stagedTickers
-        .map(function (t) { return STOCKS.find(function (s) { return s.ticker === t; }); })
-        .filter(Boolean);
-
-      if (countEl) countEl.textContent = stagedStocks.length;
-      if (fracNote) fracNote.textContent = `At ` + Math.round(appState.sellFraction * 100) + `% sell fraction`;
-
-      let totalHarvestedLoss = 0;
-      let totalTaxAlpha = 0;
-
-      if (listEl) {
-        if (stagedStocks.length === 0) {
-          listEl.innerHTML = `<div class="rule-note" style="padding: var(--space-sm); text-align: center;">No positions staged yet. Click “+ Stage” on any loss candidate or “Stage All Visible Dual-Box” above.</div>`;
-        } else {
-          listEl.innerHTML = stagedStocks.map(function (s) {
-            const lossAmt = s.pnlDollar < 0 ? s.pnlDollar * appState.sellFraction : 0;
-            const saveAmt = calcPositionTaxSavings(s, appState.sellFraction);
-            totalHarvestedLoss += Math.abs(lossAmt);
-            totalTaxAlpha += saveAmt;
-            return `<div class="ledger-row">
-              <div>
-                <strong>${s.ticker}</strong> → <span class="sub-pill">${s.subTicker}</span>
-                <span class="rule-note"> (${Math.round(appState.sellFraction * 100)}%)</span>
-              </div>
-              <div class="pnl-neg" style="font-variant-numeric: tabular-nums;">${fmtCurrency(lossAmt, false)}</div>
-              <button type="button" class="btn btn-secondary btn-sm" style="min-height: 28px; padding: 2px 8px;" onclick="toggleStageTicker('${s.ticker}')" aria-label="Remove ${s.ticker} from staged basket">Remove</button>
-            </div>`;
-          }).join(``);
-        }
-      }
-
-      const realizedGains = Math.max(0, Number(appState.realizedGains) || 0);
-      // Assume external gains are long-term concentrated tech/growth trims unless offset by ST/LT mix
-      const taxBefore = realizedGains * appState.taxRateLt;
-      const lossUsedAgainstGains = Math.min(realizedGains, totalHarvestedLoss);
-      const excessLoss = Math.max(0, totalHarvestedLoss - realizedGains);
-      const ordinaryOffset = Math.min(3000, excessLoss);
-      const carryforward = Math.max(0, excessLoss - ordinaryOffset);
-
-      const netTaxableGains = Math.max(0, realizedGains - lossUsedAgainstGains);
-      const taxAfter = Math.max(0, (netTaxableGains * appState.taxRateLt) - (ordinaryOffset * appState.taxRateSt));
-      const netSavings = Math.max(0, taxBefore - taxAfter);
-
-      if (taxBeforeEl) taxBeforeEl.textContent = fmtCurrency(taxBefore, false);
-      if (taxHarvestedEl) taxHarvestedEl.textContent = `-` + fmtCurrency(totalHarvestedLoss, false);
-      if (taxAfterEl) taxAfterEl.textContent = fmtCurrency(taxAfter, false);
-      if (taxTotalEl) taxTotalEl.textContent = fmtCurrency(netSavings, true);
-
-      if (carryNoteEl) {
-        if (excessLoss > 0) {
-          carryNoteEl.textContent = `Harvested losses exceed realized gains: $` + ordinaryOffset.toLocaleString(`en-US`) + ` offsets ordinary income this year and $` + Math.round(carryforward).toLocaleString(`en-US`) + ` carries forward indefinitely.`;
-        } else {
-          carryNoteEl.textContent = `Net taxable gains reduced from ` + fmtCurrency(realizedGains, false) + ` to ` + fmtCurrency(netTaxableGains, false) + ` (at ` + (appState.taxRateLt * 100).toFixed(1) + `% LTCG rate).`;
-        }
-      }
+    function filterData() {
+      renderTable();
     }
 
-    // =========================================================================
-    // 6. HOISTED EVENT HANDLERS
-    // =========================================================================
-    function setTopX(val) {
-      appState.topX = val;
-      saveState();
-      renderAll();
-    }
-
-    function setQualFilter(val) {
-      appState.qualFilter = val;
-      saveState();
-      renderAll();
-    }
-
-    function setUniverseScope(val) {
-      appState.universeScope = val;
-      saveState();
-      renderAll();
-    }
-
-    function setRankBy(val) {
-      appState.rankBy = val;
-      if (val === `yield`) { appState.sortCol = `divYield`; appState.sortDir = `desc`; }
-      else if (val === `harvestScore`) { appState.sortCol = `harvestScore`; appState.sortDir = `desc`; }
-      else if (val === `ev`) { appState.sortCol = `ev`; appState.sortDir = `desc`; }
-      else if (val === `mcap`) { appState.sortCol = `mcap`; appState.sortDir = `desc`; }
-      else if (val === `lossDepth`) { appState.sortCol = `pnlPct`; appState.sortDir = `asc`; }
-      saveState();
-      renderAll();
-    }
-
-    // Dedicated Dual-Input Handlers (No snap-back bug)
-    function syncMcapFromSlider(val) {
-      const n = Math.max(0, Number(val) || 0);
-      appState.minMcap = n;
-      const numEl = document.getElementById(`input-mcap`);
-      if (numEl) numEl.value = n;
-      saveState();
-      renderAll();
-    }
-    function syncMcapFromNumber(val) {
-      const n = Math.max(0, Number(val) || 0);
-      appState.minMcap = n;
-      const slEl = document.getElementById(`slider-mcap`);
-      if (slEl) slEl.value = Math.min(500, n);
-      saveState();
-      renderAll();
-    }
-
-    function syncEvFromSlider(val) {
-      const n = Math.max(0, Number(val) || 0);
-      appState.minEv = n;
-      const numEl = document.getElementById(`input-ev`);
-      if (numEl) numEl.value = n;
-      saveState();
-      renderAll();
-    }
-    function syncEvFromNumber(val) {
-      const n = Math.max(0, Number(val) || 0);
-      appState.minEv = n;
-      const slEl = document.getElementById(`slider-ev`);
-      if (slEl) slEl.value = Math.min(500, n);
-      saveState();
-      renderAll();
-    }
-
-    function syncYieldFromSlider(val) {
-      const n = Math.max(0, Number(val) || 0);
-      appState.minYield = n;
-      const numEl = document.getElementById(`input-yield`);
-      if (numEl) numEl.value = n;
-      saveState();
-      renderAll();
-    }
-    function syncYieldFromNumber(val) {
-      const n = Math.max(0, Number(val) || 0);
-      appState.minYield = n;
-      const slEl = document.getElementById(`slider-yield`);
-      if (slEl) slEl.value = Math.min(6, n);
-      saveState();
-      renderAll();
-    }
-
-    function syncLossFromSlider(val) {
-      const n = Math.max(0, Number(val) || 0);
-      appState.minLossDepth = n;
-      const numEl = document.getElementById(`input-loss`);
-      if (numEl) numEl.value = n;
-      saveState();
-      renderAll();
-    }
-    function syncLossFromNumber(val) {
-      const n = Math.max(0, Number(val) || 0);
-      appState.minLossDepth = n;
-      const slEl = document.getElementById(`slider-loss`);
-      if (slEl) slEl.value = Math.min(30, n);
-      saveState();
-      renderAll();
-    }
-
-    function setSearchQuery(val) {
-      appState.search = val;
-      saveState();
-      renderAll();
-    }
-
-    function clearSearch() {
-      appState.search = ``;
-      const el = document.getElementById(`input-search`);
-      if (el) el.value = ``;
-      saveState();
-      renderAll();
-    }
-
-    function setSectorFilter(val) {
-      appState.sector = val;
-      saveState();
-      renderAll();
-    }
-
-    function setTaxRates() {
-      const stEl = document.getElementById(`select-st-rate`);
-      const ltEl = document.getElementById(`select-lt-rate`);
-      if (stEl) appState.taxRateSt = Number(stEl.value) || 0.408;
-      if (ltEl) appState.taxRateLt = Number(ltEl.value) || 0.238;
-      saveState();
-      renderAll();
-    }
-
-    function setSellFraction(frac) {
-      appState.sellFraction = frac;
-      saveState();
-      renderAll();
-    }
-
-    function setBarChartMode(mode) {
-      appState.barChartMode = mode;
-      saveState();
-      renderAll();
-    }
-
-    function toggleSort(col) {
-      if (appState.sortCol === col) {
-        appState.sortDir = appState.sortDir === `desc` ? `asc` : `desc`;
+    let sortCol = '';
+    let sortAsc = true;
+    function sortTable(col) {
+      if (sortCol === col) {
+        sortAsc = !sortAsc;
       } else {
-        appState.sortCol = col;
-        appState.sortDir = (col === `ticker` || col === `qual` || col === `pnlPct` || col === `pnlDollar`) ? `asc` : `desc`;
+        sortCol = col;
+        sortAsc = true;
       }
-      saveState();
-      renderAll();
-    }
 
-    function selectStock(ticker) {
-      appState.selectedTicker = ticker;
-      saveState();
-      renderAll();
-    }
+      dataset.sort((a, b) => {
+        let valA = a[col];
+        let valB = b[col];
 
-    function toggleStageTicker(ticker) {
-      const idx = appState.stagedTickers.indexOf(ticker);
-      if (idx === -1) {
-        appState.stagedTickers.push(ticker);
-      } else {
-        appState.stagedTickers.splice(idx, 1);
-      }
-      saveState();
-      renderAll();
-    }
-
-    function toggleStageSelected() {
-      toggleStageTicker(appState.selectedTicker);
-    }
-
-    function stageAllDualBox() {
-      currentDisplayRows.forEach(function (r) {
-        if (r.qual === `dual` && appState.stagedTickers.indexOf(r.ticker) === -1) {
-          appState.stagedTickers.push(r.ticker);
+        if (col === 'range_pct') {
+          valA = calculateRangePct(a.price, a.low52, a.high52);
+          valB = calculateRangePct(b.price, b.low52, b.high52);
         }
+
+        if (valA < valB) return sortAsc ? -1 : 1;
+        if (valA > valB) return sortAsc ? 1 : -1;
+        return 0;
       });
-      saveState();
-      renderAll();
+
+      renderTable();
     }
 
-    function clearStagedBasket() {
-      appState.stagedTickers = [];
-      saveState();
-      renderAll();
-    }
-
-    function updateRealizedGains(val) {
-      appState.realizedGains = Math.max(0, Number(val) || 0);
-      saveState();
-      renderLedger();
-    }
-
-    function applyPreset(name) {
-      if (name === `classicDogs`) {
-        appState.topX = 10;
-        appState.qualFilter = `all`;
-        appState.universeScope = `djia30`;
-        appState.rankBy = `yield`;
-        appState.minMcap = 50;
-        appState.minEv = 50;
-        appState.minYield = 2.5;
-        appState.minLossDepth = 0;
-        appState.sector = `all`;
-        appState.search = ``;
-        appState.sortCol = `divYield`;
-        appState.sortDir = `desc`;
-      } else if (name === `dualBox`) {
-        appState.topX = 20;
-        appState.qualFilter = `dual`;
-        appState.universeScope = `all50`;
-        appState.rankBy = `dualScore`;
-        appState.minMcap = 50;
-        appState.minEv = 50;
-        appState.minYield = 2.5;
-        appState.minLossDepth = 5;
-        appState.sector = `all`;
-        appState.search = ``;
-        appState.sortCol = `divYield`;
-        appState.sortDir = `desc`;
-      } else if (name === `evMega`) {
-        appState.topX = 20;
-        appState.qualFilter = `tlh`;
-        appState.universeScope = `all50`;
-        appState.rankBy = `harvestScore`;
-        appState.minMcap = 50;
-        appState.minEv = 100;
-        appState.minYield = 0;
-        appState.minLossDepth = 5;
-        appState.sector = `all`;
-        appState.search = ``;
-        appState.sortCol = `harvestScore`;
-        appState.sortDir = `desc`;
-      } else if (name === `all50`) {
-        appState.topX = 50;
-        appState.qualFilter = `all`;
-        appState.universeScope = `all50`;
-        appState.rankBy = `yield`;
-        appState.minMcap = 0;
-        appState.minEv = 0;
-        appState.minYield = 0;
-        appState.minLossDepth = 0;
-        appState.sector = `all`;
-        appState.search = ``;
-        appState.sortCol = `divYield`;
-        appState.sortDir = `desc`;
-      }
-      saveState();
-      renderAll();
-    }
-
-    function resetAllFilters(btn) {
-      appState = Object.assign({}, DEFAULT_STATE, { stagedTickers: DEFAULT_STATE.stagedTickers.slice() });
-      saveState();
-      renderAll();
-      if (btn) {
-        const span = btn.querySelector(`span`);
-        if (span) {
-          span.textContent = `Filters Reset`;
-          setTimeout(function () { span.textContent = `Reset Filters`; }, 1400);
-        }
-      }
-    }
-
-    function exportFilteredCsv() {
-      const headers = [`Rank`, `Ticker`, `Company`, `Sector`, `DJIA`, `Qualification`, `MarketCap_B`, `EnterpriseValue_B`, `DivYield_Pct`, `FCF_EV_Pct`, `UnrealizedPnL_Pct`, `UnrealizedPnL_USD`, `TLH_Score`, `Substitute_Ticker`];
-      const lines = [headers.join(`,`)];
-      currentDisplayRows.forEach(function (s, idx) {
-        const row = [
-          idx + 1,
-          s.ticker,
-          `"` + s.name.replace(/"/g, `""`) + `"`,
-          `"` + s.sector + `"`,
-          s.djia ? `Yes` : `No`,
-          `"` + getQualLabel(s.qual) + `"`,
-          s.mcap.toFixed(1),
-          s.ev.toFixed(1),
-          s.divYield.toFixed(2),
-          s.fcfEv.toFixed(1),
-          s.pnlPct.toFixed(1),
-          Math.round(s.pnlDollar),
-          s.harvestScore,
-          s.subTicker
-        ];
-        lines.push(row.join(`,`));
-      });
-      const csvContent = lines.join(`\n`);
-
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
-          window.notebookAppApi.triggerFileDownload({
-            content: csvContent,
-            contentType: `text/csv`,
-            encoding: `UTF-8`,
-            filename: `evercore_tlh_dogs_screener.csv`
-          });
-          return;
-        }
-      } catch (e) {}
-
-      const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement(`a`);
-      a.href = url;
-      a.download = `evercore_tlh_dogs_screener.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    // =========================================================================
-    // 7. INITIALIZATION
-    // =========================================================================
-    async function initApp() {
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-          const saved = await window.notebookAppApi.getAppState();
-          if (saved && typeof saved === `object`) {
-            appState = Object.assign({}, DEFAULT_STATE, saved);
-            if (!Array.isArray(appState.stagedTickers)) {
-              appState.stagedTickers = DEFAULT_STATE.stagedTickers.slice();
-            }
-          }
-        }
-      } catch (e) {}
-
-      renderAll();
-
-      try {
-        if (window.lucide && typeof window.lucide.createIcons === `function`) {
-          window.lucide.createIcons();
-        }
-      } catch (e) {}
-
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
-          window.notebookAppApi.notifyAppReady();
-        }
-      } catch (e) {}
-    }
-
-    document.addEventListener(`DOMContentLoaded`, initApp);
+    // Initial render
+    renderTable();
   </script>
 </body>
 </html>
