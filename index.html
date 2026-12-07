@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="dashboard">
   <meta name="design-style" content="charter">
-  <title>Evercore "Tax Loss Tacticians" Buy Screen & High-Cap Dogs Dashboard</title>
+  <title>Evercore Tax-Loss Harvesting &amp; High-Cap Dogs Screener</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
@@ -14,14 +14,22 @@
   <style>
     :root {
       color-scheme: light;
+
+      /* Surfaces */
       --background: #f7f4ec;
       --surface-container-low: #fffdf8;
       --surface-container: #ece5d4;
       --surface-container-high: #e3dac4;
+
+      /* Ink */
       --on-surface: #1c1f26;
       --on-surface-variant: #4f5360;
+
+      /* Rules */
       --outline: #b08d57;
       --outline-variant: #d9cfb8;
+
+      /* Accents */
       --primary: #14213d;
       --on-primary: #f7f4ec;
       --primary-container: #e3e6ee;
@@ -30,43 +38,80 @@
       --tertiary: #8a6a35;
       --error: #9b2c2c;
       --on-error: #f7f4ec;
+
       --brass-on-navy: color-mix(in srgb, var(--outline) 75%, var(--on-primary));
       --positive-wash: color-mix(in srgb, var(--secondary) 11%, var(--surface-container-low));
       --warning-wash: color-mix(in srgb, var(--tertiary) 12%, var(--surface-container-low));
       --error-wash: color-mix(in srgb, var(--error) 10%, var(--surface-container-low));
       --navy-wash: color-mix(in srgb, var(--primary) 8%, var(--surface-container-low));
+
+      /* Data series */
       --data-1: #14213d;
       --data-2: #8a6a35;
       --data-3: #2d5a4a;
       --data-4: #5b7aa0;
       --data-context: #c2bba9;
+
+      /* Fonts */
       --font-headline: 'Libre Caslon Text', serif;
       --font-body: 'Inter', sans-serif;
       --font-label: 'Inter', sans-serif;
+
       --rounded: 0.125rem;
       --rounded-lg: 0.125rem;
+
       --brass-rule: 2px solid var(--outline);
       --brass-thick: 3px solid var(--outline);
       --hairline: 1px solid var(--outline-variant);
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
       --space-xs: 0.25rem;
       --space-sm: 0.5rem;
       --space-md: 1rem;
       --space-lg: 1.5rem;
       --space-xl: 2.5rem;
-      --dur-micro: 120ms;
+
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
     }
+
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      overflow-x: clip;
-      margin: 0; padding: 0;
+      margin: 0;
+      padding: 0;
       background: var(--background);
       color: var(--on-surface);
       font-family: var(--font-body);
-      font-size: 0.9375rem;
+      font-size: var(--body-size);
       line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
     }
+
+    /* Global Floating Tooltip System */
+    #global-tooltip {
+      position: fixed;
+      z-index: 99999;
+      pointer-events: none;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      max-width: 260px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      border: 1px solid var(--outline);
+      opacity: 0;
+      transition: opacity 120ms ease-out;
+    }
+    #global-tooltip.active {
+      opacity: 1;
+    }
+
     .title-band {
       background: var(--primary);
       color: var(--on-primary);
@@ -74,7 +119,7 @@
       padding: var(--space-xl) var(--space-lg) var(--space-lg);
     }
     .title-band-inner {
-      max-width: 1320px;
+      max-width: 1280px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
@@ -83,7 +128,7 @@
     }
     .kicker {
       font-family: var(--font-label);
-      font-size: 0.75rem;
+      font-size: var(--label-size);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -93,315 +138,317 @@
     .title-band h1 {
       font-family: var(--font-headline);
       font-weight: 400;
-      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
-      line-height: 1.12;
+      font-size: var(--display-size);
       margin: 0 0 var(--space-xs) 0;
     }
     .title-band p {
-      color: color-mix(in srgb, var(--on-primary) 85%, var(--primary));
       margin: 0;
-      max-width: 75ch;
-      font-size: 0.95rem;
+      color: color-mix(in srgb, var(--on-primary) 85%, transparent);
+      max-width: 65ch;
     }
-    .live-badge {
+
+    .sync-status-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 4px 10px;
-      background: var(--secondary);
-      color: #fff;
+      border-radius: 12px;
       font-size: 0.75rem;
       font-weight: 600;
-      border-radius: 2px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
     }
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      background: #4ef0ad;
-      border-radius: 50%;
-      box-shadow: 0 0 6px #4ef0ad;
+    .sync-status-badge.live {
+      background: rgba(45, 90, 74, 0.4);
+      border-color: #2d5a4a;
+      color: #90e0ef;
     }
-    .page-container {
-      max-width: 1320px;
+
+    main {
+      max-width: 1280px;
       margin: 0 auto;
       padding: var(--space-lg);
     }
+
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: var(--space-xs);
       font-family: var(--font-label);
-      font-size: 0.8125rem;
+      font-size: var(--label-size);
       font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
       border-radius: var(--rounded);
       cursor: pointer;
       border: 1px solid transparent;
       transition: all var(--dur-micro) var(--ease-out);
-      text-decoration: none;
     }
     .btn-primary { background: var(--primary); color: var(--on-primary); }
-    .btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, #fff); }
-    .btn-secondary { background: var(--surface-container); color: var(--on-surface); border-color: var(--outline-variant); }
-    .btn-secondary:hover { background: var(--surface-container-high); }
-    .btn-on-navy { background: transparent; color: var(--on-primary); border-color: var(--outline); }
-    .btn-on-navy:hover { background: color-mix(in srgb, var(--outline) 20%, transparent); }
+    .btn-secondary { background: var(--surface-container-high); color: var(--on-surface); border-color: var(--outline-variant); }
     .btn-sm { padding: 4px 8px; font-size: 0.75rem; }
-    
-    /* Control Bar & Presets */
-    .controls-card {
-      background: var(--surface-container-low);
-      border: var(--hairline);
-      border-top: var(--brass-rule);
-      padding: var(--space-md) var(--space-lg);
-      margin-bottom: var(--space-lg);
-      border-radius: var(--rounded-lg);
-    }
-    .presets-strip {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: var(--space-sm); border-bottom: var(--hairline); padding-bottom: var(--space-sm);
-      margin-bottom: var(--space-md);
-    }
-    .preset-btn-group { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-    .preset-btn {
-      background: var(--surface-container);
-      border: 1px solid var(--outline-variant);
-      color: var(--on-surface);
-      padding: 4px 10px; font-size: 0.75rem; font-weight: 600;
-      border-radius: var(--rounded); cursor: pointer;
-    }
-    .preset-btn:hover { background: var(--surface-container-high); }
-    .preset-btn.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 
-    .filter-grid {
+    .screener-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded-lg);
+      margin-top: var(--space-lg);
+      padding: var(--space-md);
+    }
+
+    /* Filters bar */
+    .controls-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: var(--space-md);
-      align-items: end;
+      margin-bottom: var(--space-md);
     }
-    .control-group { display: flex; flex-direction: column; gap: 4px; }
-    .control-label {
-      font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
-      color: var(--on-surface-variant); display: flex; justify-content: space-between;
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    select, input[type="text"], input[type="number"] {
-      width: 100%; padding: 6px 10px; font-size: 0.84rem; font-family: var(--font-body);
-      background: var(--surface-container-low); border: 1px solid var(--outline-variant);
-      border-radius: var(--rounded); color: var(--on-surface);
+    .control-item label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .control-item select, .control-item input {
+      padding: 6px 10px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
     }
 
-    /* Screener Table Panel */
-    .table-card {
-      background: var(--surface-container-low);
-      border-top: var(--brass-rule);
-      border-radius: var(--rounded-lg);
-      overflow: hidden;
-      margin-bottom: var(--space-xl);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    /* Preset bar */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: var(--space-md);
+      align-items: center;
     }
-    .table-toolbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      padding: var(--space-md) var(--space-lg); border-bottom: var(--hairline);
-    }
+
+    /* Table Container */
     .table-scroll {
       overflow-x: auto;
-      max-height: 560px;
+      max-height: 580px;
       overflow-y: auto;
-      position: relative;
+      border: var(--hairline);
     }
     table.screener-table {
-      width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.825rem;
     }
     table.screener-table thead th {
-      position: sticky; top: 0; z-index: 5;
-      background: var(--surface-container-high); color: var(--on-surface);
-      font-family: var(--font-label); font-size: 0.72rem; font-weight: 700;
-      letter-spacing: 0.05em; text-transform: uppercase;
-      padding: 10px 8px; border-bottom: var(--brass-rule); white-space: nowrap; user-select: none;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.725rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 10px 8px;
+      border-bottom: var(--brass-rule);
+      white-space: nowrap;
+      user-select: none;
     }
     table.screener-table thead th.num { text-align: right; }
-    .sort-btn {
-      background: transparent; border: none; color: inherit; font: inherit;
-      text-transform: inherit; letter-spacing: inherit; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px; padding: 0;
-    }
-    .sort-btn:hover { color: var(--primary); }
-    .sort-ind { font-size: 0.65rem; color: var(--tertiary); }
 
-    /* Header Info Tooltip Trigger Icon */
-    .info-icon {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 14 height: 14px; width: 14px; border-radius: 50%;
-      background: var(--outline-variant); color: var(--on-surface);
-      font-size: 0.65rem; font-weight: 700; margin-left: 3px; cursor: help;
+    .header-content {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .info-icon:hover { background: var(--primary); color: #fff; }
+    .info-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: help;
+    }
+
+    .sort-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .sort-ind { color: var(--tertiary); font-size: 0.7rem; }
 
     table.screener-table tbody tr {
-      border-bottom: var(--hairline); cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out);
+      border-bottom: var(--hairline);
+      transition: background var(--dur-micro) var(--ease-out);
     }
     table.screener-table tbody tr:hover { background: var(--surface-container); }
-    table.screener-table tbody tr.is-selected { background: var(--primary-container); }
-    table.screener-table td { padding: 8px; vertical-align: middle; white-space: nowrap; }
+    table.screener-table td { padding: 8px 8px; vertical-align: middle; }
     table.screener-table td.num { text-align: right; }
 
     /* 52-Week Range Bar Widget */
     .range-box {
-      display: flex; flex-direction: column; gap: 2px; width: 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 90px;
+    }
+    .range-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--on-surface-variant);
     }
     .range-track {
-      position: relative; width: 100%; height: 5px;
-      background: var(--surface-container-high); border-radius: 3px; border: 1px solid var(--outline-variant);
+      position: relative;
+      height: 5px;
+      background: var(--surface-container-high);
+      border-radius: 3px;
+      margin: 2px 0;
     }
-    .range-fill { position: absolute; top: 0; bottom: 0; background: var(--data-4); border-radius: 2px; }
+    .range-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--data-4);
+      border-radius: 3px;
+    }
     .range-pointer {
-      position: absolute; top: -6px; transform: translateX(-50%);
-      font-size: 0.6rem; color: var(--primary); font-weight: 800; line-height: 1;
-    }
-    .range-labels {
-      display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--on-surface-variant);
+      position: absolute;
+      top: -4px;
+      font-size: 8px;
+      color: var(--primary);
+      transform: translateX(-50%);
     }
 
-    /* Status Badges */
     .qual-tag {
-      display: inline-flex; align-items: center; padding: 2px 6px; font-size: 0.7rem;
-      font-weight: 700; border-radius: 2px; text-transform: uppercase; letter-spacing: 0.03em;
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      font-weight: 700;
     }
-    .qual-dual { background: var(--warning-wash); color: var(--tertiary); border: 1px solid var(--tertiary); }
-    .qual-dog { background: var(--navy-wash); color: var(--primary); border: 1px solid var(--primary); }
-    .qual-tlh { background: var(--error-wash); color: var(--error); border: 1px solid var(--error); }
-    .qual-mon { background: var(--surface-container); color: var(--on-surface-variant); border: 1px solid var(--outline-variant); }
+    .qual-dual { background: #e8d8b8; color: #5a4215; }
+    .qual-dog { background: #d0e1fd; color: #14213d; }
+    .qual-tlh { background: #fcdad7; color: #8a1c1c; }
+    .qual-tact { background: #d1f2d9; color: #165b29; }
+    .qual-mon { background: #e5e5e5; color: #444; }
 
-    .tactician-badge {
-      display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px;
-      background: #e6f4ea; color: #137333; font-size: 0.7rem; font-weight: 700; border-radius: 2px;
+    .pnl-pos { color: #165b29; font-weight: 600; }
+    .pnl-neg { color: #9b2c2c; font-weight: 600; }
+
+    /* Viz Row */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
     }
-
-    .pnl-neg { color: var(--error); font-weight: 600; }
-    .pnl-pos { color: var(--secondary); font-weight: 600; }
-
-    /* Global Floating Tooltip System */
-    #global-tooltip {
-      position: fixed;
-      display: none;
-      z-index: 99999;
-      max-width: 280px;
-      padding: 8px 12px;
-      background: var(--primary);
-      color: var(--on-primary);
-      font-size: 0.75rem;
-      line-height: 1.4;
-      border-radius: 4px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-      pointer-events: none;
-      border: 1px solid var(--outline);
-    }
-
-    /* Strategy Methodology Blocks */
-    .method-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: var(--space-lg); margin-top: var(--space-lg);
-    }
-    .method-card {
-      background: var(--surface-container-low); border: var(--hairline);
-      border-top: var(--brass-rule); padding: var(--space-md) var(--space-lg);
+    .chart-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
       border-radius: var(--rounded-lg);
+      padding: var(--space-md);
     }
-    .method-card h3 { font-family: var(--font-headline); font-size: 1.1rem; margin: 0 0 8px 0; }
-    .method-card p { font-size: 0.85rem; color: var(--on-surface-variant); margin: 0; line-height: 1.5; }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 300px;
+    }
 
-    footer {
-      margin-top: var(--space-xl); padding-top: var(--space-md); border-top: var(--hairline);
-      font-size: 0.75rem; color: var(--on-surface-variant); text-align: center;
+    /* Methodology Section */
+    .methodology-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .method-block {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .method-num {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Global Tooltip Overlay -->
+  <!-- Floating Tooltip Overlay -->
   <div id="global-tooltip"></div>
 
-  <!-- Charter Header Title Band -->
-  <header class="title-band">
+  <div class="title-band">
     <div class="title-band-inner">
       <div>
-        <div class="kicker">Evercore Quantitative Strategy Architecture</div>
-        <h1>Evercore "Tax Loss Tacticians" Buy Screen &amp; High-Cap Dogs</h1>
-        <p>Identifies oversold bottom-quintile laggards, high-yielding mega-caps, and capital reallocation flows into high-conviction growth assets (like <strong>NVIDIA / NVDA</strong>) for the January recovery bounce.</p>
+        <div class="kicker">Institutional Quantitative Strategy Dashboard</div>
+        <h1>Evercore Tax-Loss Harvesting &amp; High-Cap Dogs</h1>
+        <p>Dynamic screening engine for Evercore ISI "Tax Loss Tacticians" recovery candidates, High-Cap Dogs of the Dow dividend yielders, and direct indexing tax-alpha harvesting.</p>
       </div>
-      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
-        <div class="live-badge" id="live-sync-badge"><span class="live-dot"></span><span id="sync-text">Models Loaded</span></div>
-        <button type="button" class="btn btn-on-navy btn-sm" onclick="location.reload()">
-          <i data-lucide="rotate-ccw" width="14" height="14"></i> Refresh Data
-        </button>
+      <div>
+        <div class="sync-status-badge" id="sync-badge">
+          <span>●</span> <span id="sync-text">Sync: Checking data.json...</span>
+        </div>
       </div>
     </div>
-  </header>
+  </div>
 
-  <main class="page-container">
-
-    <!-- Control Toolbar & Strategy Presets -->
-    <section class="controls-card">
-      <div class="presets-strip">
-        <div style="font-weight:700; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--tertiary);">Strategy Presets:</div>
-        <div class="preset-btn-group">
-          <button type="button" class="preset-btn active" id="btn-preset-tacticians" onclick="applyPreset('tacticians')">🎯 Evercore Tax Loss Tacticians (BUY Screen)</button>
-          <button type="button" class="preset-btn" id="btn-preset-dogs" onclick="applyPreset('dogs')">🐶 High-Cap Dogs of the Dow</button>
-          <button type="button" class="preset-btn" id="btn-preset-dual" onclick="applyPreset('dual')">⭐ Dual-Box Candidates</button>
-          <button type="button" class="preset-btn" id="btn-preset-all" onclick="applyPreset('all')">🌐 All 50 Mega-Cap Equities</button>
-        </div>
+  <main>
+    <div class="screener-card">
+      <div class="preset-bar">
+        <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--on-surface-variant);">Strategy Presets:</span>
+        <button class="btn btn-primary btn-sm" onclick="applyPreset('tacticians')">🎯 Evercore Tax Loss Tacticians (BUY Screen)</button>
+        <button class="btn btn-secondary btn-sm" onclick="applyPreset('classicDogs')">🐾 Classic Dogs of the Dow</button>
+        <button class="btn btn-secondary btn-sm" onclick="applyPreset('tlhMax')">⚡ Tax-Loss Harvest Maximizer</button>
+        <button class="btn btn-secondary btn-sm" onclick="applyPreset('all50')">🌐 Full 50-Stock Universe</button>
       </div>
 
-      <div class="filter-grid">
-        <div class="control-group">
-          <label class="control-label" for="select-rankby">Primary Ranking Model</label>
-          <select id="select-rankby" onchange="setRankBy(this.value)">
-            <option value="tactician">Evercore Tactician Recovery Score (BUY Laggards First)</option>
-            <option value="divYield">Dividend Yield (High-Cap Dogs First)</option>
-            <option value="lossDepth">Tax Loss Depth (Deepest Drawdowns First)</option>
-            <option value="fcfEv">Free Cash Flow / EV Yield (Cash Quality First)</option>
-            <option value="mcap">Market Capitalization (Largest First)</option>
+      <div class="controls-grid">
+        <div class="control-item">
+          <label>Top Cutoff (Top X)</label>
+          <select id="select-topx" onchange="setTopX(this.value)">
+            <option value="10" selected>Top 10</option>
+            <option value="20">Top 20</option>
+            <option value="50">Top 50 (Full Universe)</option>
           </select>
         </div>
-
-        <div class="control-group">
-          <label class="control-label" for="select-cutoff">Universe Cutoff (Top X)</label>
-          <select id="select-cutoff" onchange="setCutoff(this.value)">
-            <option value="10">Top 10 Holdings</option>
-            <option value="20" selected>Top 20 Holdings</option>
-            <option value="50">Full 50 Equities</option>
+        <div class="control-item">
+          <label>Strategy Filter</label>
+          <select id="select-qual" onchange="setQualFilter(this.value)">
+            <option value="all">All Securities</option>
+            <option value="tactician">Tactician BUY Candidates</option>
+            <option value="dual">Dual-Box (Dog + TLH)</option>
+            <option value="dog">High-Cap Dogs (Yield ≥ 2.5%)</option>
+            <option value="tlh">Tax Loss Candidates (Loss ≥ 5%)</option>
           </select>
         </div>
-
-        <div class="control-group">
-          <label class="control-label" for="select-target">Growth Reinvestment Asset</label>
-          <select id="select-target" onchange="setReinvestTarget(this.value)">
-            <option value="NVDA" selected>NVIDIA Corporation (NVDA)</option>
-            <option value="AMZN">Amazon.com Inc (AMZN)</option>
-            <option value="MSFT">Microsoft Corporation (MSFT)</option>
-            <option value="SPY">S&P 500 Index Proxy (SPY)</option>
-          </select>
+        <div class="control-item">
+          <label>Min Market Cap ($B)</label>
+          <input type="number" id="input-mcap" value="50" min="0" max="3000" onchange="setMinMcap(this.value)">
         </div>
-
-        <div class="control-group">
-          <label class="control-label" for="input-search">Search Equities</label>
-          <input type="text" id="input-search" placeholder="e.g. FI, RDDT, PFE, CVX..." oninput="setSearchQuery(this.value)">
-        </div>
-      </div>
-    </section>
-
-    <!-- Ranked Screener Table Panel -->
-    <section class="table-card">
-      <div class="table-toolbar">
-        <div>
-          <h2 style="font-family:var(--font-headline); font-size:1.25rem; margin:0;">Ranked Equities Screener Matrix</h2>
-          <span style="font-size:0.75rem; color:var(--on-surface-variant);" id="table-count-meta">Showing 20 equities</span>
-        </div>
-        <div style="font-size:0.75rem; color:var(--tertiary); font-weight:600;">
-          Reinvestment Destination: <span id="reinvest-target-label" style="color:var(--primary); font-weight:800;">NVDA</span>
+        <div class="control-item">
+          <label>Search Ticker / Name</label>
+          <input type="text" id="input-search" placeholder="e.g. FI, RDDT, NVDA, CVX..." oninput="setSearchQuery(this.value)">
         </div>
       </div>
 
@@ -409,283 +456,425 @@
         <table class="screener-table">
           <thead>
             <tr>
-              <th class="num">#</th>
-              <th><button type="button" class="sort-btn" onclick="toggleSort('ticker')">Security <span class="sort-ind" id="sort-ticker"></span></button><span class="info-icon" data-tip="Ticker symbol, company name, and sector classification">?</span></th>
-              <th><button type="button" class="sort-btn" onclick="toggleSort('qual')">Strategy Box <span class="sort-ind" id="sort-qual"></span></button><span class="info-icon" data-tip="Classification: Dual-Box, High-Cap Dog, Tax Loss Harvest, or Core Monitor">?</span></th>
-              <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('price')">Price <span class="sort-ind" id="sort-price"></span></button><span class="info-icon" data-tip="Current market price per share ($)">?</span></th>
-              <th><button type="button" class="sort-btn" onclick="toggleSort('rangePos')">52-Wk Range <span class="sort-ind" id="sort-rangePos"></span></button><span class="info-icon" data-tip="Current trading price position relative to 52-week Low and High bounds">?</span></th>
-              <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('mcap')">Mkt Cap <span class="sort-ind" id="sort-mcap"></span></button><span class="info-icon" data-tip="Market Capitalization ($B)">?</span></th>
-              <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('ev')">Ent. Value <span class="sort-ind" id="sort-ev"></span></button><span class="info-icon" data-tip="Enterprise Value ($B) accounting for net debt">?</span></th>
-              <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('divYield')">Div Yield <span class="sort-ind" id="sort-divYield"></span></button><span class="info-icon" data-tip="Trailing annual dividend yield percentage">?</span></th>
-              <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('fcfEv')">FCF / EV <span class="sort-ind" id="sort-fcfEv"></span></button><span class="info-icon" data-tip="Free Cash Flow to Enterprise Value quality yield ratio">?</span></th>
-              <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('pnlPct')">Unrl. P&amp;L % <span class="sort-ind" id="sort-pnlPct"></span></button><span class="info-icon" data-tip="Unrealized position profit/loss depth percentage">?</span></th>
-              <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('pnlDollar')">Unrl. P&amp;L $ <span class="sort-ind" id="sort-pnlDollar"></span></button><span class="info-icon" data-tip="Unrealized dollar gain or loss ($)">?</span></th>
-              <th class="num"><button type="button" class="sort-btn" onclick="toggleSort('harvestScore')">TLH Score <span class="sort-ind" id="sort-harvestScore"></span></button><span class="info-icon" data-tip="Tax-Loss Harvesting Priority Score (0-100)">?</span></th>
-              <th><button type="button" class="sort-btn" onclick="toggleSort('tactician')">Tactician <span class="sort-ind" id="sort-tactician"></span></button><span class="info-icon" data-tip="Evercore Tax Loss Tacticians BUY candidate flag (Oversold laggards with positive FCF)">?</span></th>
-              <th>30d Substitute<span class="info-icon" data-tip="Correlated proxy ticker to preserve sector exposure during 30-day wash sale window">?</span></th>
-              <th class="num">Reinvest Target<span class="info-icon" data-tip="Destination asset for freed-up capital (e.g. NVDA)">?</span></th>
+              <th class="num"><div class="header-content"># <span class="info-dot" data-tooltip="Rank number based on current sort criteria.">?</span></div></th>
+              <th><button class="sort-btn" onclick="toggleSort('ticker')"><div class="header-content">Security <span class="info-dot" data-tooltip="Stock Ticker symbol, Company Name, and Industry Sector.">?</span></div> <span class="sort-ind" id="sort-ticker"></span></button></th>
+              <th><button class="sort-btn" onclick="toggleSort('qual')"><div class="header-content">Strategy Box <span class="info-dot" data-tooltip="Classification: Tactician BUY (Oversold FCF Laggard), Dual-Box, High-Cap Dog, or TLH Candidate.">?</span></div> <span class="sort-ind" id="sort-qual"></span></button></th>
+              <th class="num"><button class="sort-btn" onclick="toggleSort('price')"><div class="header-content">Price <span class="info-dot" data-tooltip="Current trading price per share in USD ($).">?</span></div> <span class="sort-ind" id="sort-price"></span></button></th>
+              <th class="num"><button class="sort-btn" onclick="toggleSort('rangePos')"><div class="header-content">52-Wk Range <span class="info-dot" data-tooltip="52-Week Low to High range bar with arrow (▲) indicating current price position.">?</span></div> <span class="sort-ind" id="sort-rangePos"></span></button></th>
+              <th class="num"><button class="sort-btn" onclick="toggleSort('mcap')"><div class="header-content">Mkt Cap <span class="info-dot" data-tooltip="Total Equity Market Capitalization in billions ($B).">?</span></div> <span class="sort-ind" id="sort-mcap"></span></button></th>
+              <th class="num"><button class="sort-btn" onclick="toggleSort('ev')"><div class="header-content">Ent. Value <span class="info-dot" data-tooltip="Enterprise Value ($B) = Market Cap + Net Debt.">?</span></div> <span class="sort-ind" id="sort-ev"></span></button></th>
+              <th class="num"><button class="sort-btn" onclick="toggleSort('divYield')"><div class="header-content">Div Yield <span class="info-dot" data-tooltip="Annual Dividend Yield percentage (High-Cap Dog threshold: ≥ 2.50%).">?</span></div> <span class="sort-ind" id="sort-divYield"></span></button></th>
+              <th class="num"><button class="sort-btn" onclick="toggleSort('fcfEv')"><div class="header-content">FCF / EV <span class="info-dot" data-tooltip="Free Cash Flow yield relative to Enterprise Value (Quality filter for Tactician BUY screen).">?</span></div> <span class="sort-ind" id="sort-fcfEv"></span></button></th>
+              <th class="num"><button class="sort-btn" onclick="toggleSort('pnlPct')"><div class="header-content">Unrl. P&amp;L % <span class="info-dot" data-tooltip="Unrealized price performance / drawdown relative to 52-week peak or cost basis.">?</span></div> <span class="sort-ind" id="sort-pnlPct"></span></button></th>
+              <th class="num"><button class="sort-btn" onclick="toggleSort('pnlDollar')"><div class="header-content">Unrl. P&amp;L $ <span class="info-dot" data-tooltip="Total dollar unrealized gain or loss for model portfolio share position.">?</span></div> <span class="sort-ind" id="sort-pnlDollar"></span></button></th>
+              <th class="num"><button class="sort-btn" onclick="toggleSort('harvestScore')"><div class="header-content">TLH Score <span class="info-dot" data-tooltip="Tax-Loss Harvesting priority score (0-100) weighting loss depth, volatility, and yield.">?</span></div> <span class="sort-ind" id="sort-harvestScore"></span></button></th>
+              <th><button class="sort-btn" onclick="toggleSort('tactician')"><div class="header-content">Tactician BUY <span class="info-dot" data-tooltip="Evercore ISI Tax Loss Tactician BUY signal: Bottom YTD laggard with positive FCF &amp; high buyback yield.">?</span></div> <span class="sort-ind" id="sort-tactician"></span></button></th>
+              <th><div class="header-content">30d Substitute <span class="info-dot" data-tooltip="Correlated non-identical sector proxy to avoid IRS 30-day wash-sale rule disallowance.">?</span></div></th>
+              <th class="num"><div class="header-content">Reinvest Target <span class="info-dot" data-tooltip="Target growth asset (e.g. NVDA) to receive reallocated capital proceeds.">?</span></div></th>
             </tr>
           </thead>
           <tbody id="screener-tbody"></tbody>
         </table>
       </div>
-    </section>
+    </div>
 
-    <!-- Strategy Architecture & Research Basis -->
-    <section>
-      <div style="border-bottom:var(--brass-thick); padding-bottom:6px; margin-bottom:var(--space-md);">
-        <h2 style="font-family:var(--font-headline); font-size:1.4rem; margin:0;">Evercore Research Strategy Framework</h2>
+    <div class="viz-grid">
+      <div class="chart-card">
+        <h3>Strategy Matrix: Dividend Yield vs. Drawdown %</h3>
+        <p style="font-size: 0.8rem; color: var(--on-surface-variant);">Bubble size represents Enterprise Value ($B). Oversold Tactician BUY candidates appear on the left.</p>
+        <div class="chart-wrap">
+          <canvas id="chart-scatter"></canvas>
+        </div>
       </div>
-
-      <div class="method-grid">
-        <article class="method-card">
-          <h3>01 · Evercore ISI "Tax Loss Tacticians" Screen</h3>
-          <p>Julian Emanuel's recovery framework targets large-cap stocks sitting in the <strong>bottom 20% of YTD performance</strong> that have been artificially depressed by institutional year-end tax selling. Oversold laggards with positive Free Cash Flow (FCF) like <strong>Fiserv (FI)</strong>, <strong>Reddit (RDDT)</strong>, <strong>Alnylam (ALNY)</strong>, <strong>Pfizer (PFE)</strong>, and <strong>UPS</strong> historically experience strong January snap-back rallies.</p>
-        </article>
-
-        <article class="method-card">
-          <h3>02 · High-Cap &amp; EV Dogs of the Dow</h3>
-          <p>Modernizes Michael O'Higgins' classic dividend strategy by expanding beyond the DJIA 30 across a 50 mega-cap universe filtered by <strong>Enterprise Value (&ge; $50B)</strong>. Pairs high dividend yields with FCF/EV ratios to ensure cash generation quality.</p>
-        </article>
-
-        <article class="method-card">
-          <h3>03 · Growth Reinvestment Engine (NVIDIA)</h3>
-          <p>Rather than holding proceeds idle, capital harvested from tax sales or freed up from portfolio rebalancing is routed directly into high-conviction market leaders like <strong>NVIDIA (NVDA)</strong> to maximize compounding growth.</p>
-        </article>
+      <div class="chart-card">
+        <h3>Top Screened Equities Yield &amp; FCF Comparison</h3>
+        <p style="font-size: 0.8rem; color: var(--on-surface-variant);">Dividend Yield vs Free Cash Flow / EV Yield across top ranked holdings.</p>
+        <div class="chart-wrap">
+          <canvas id="chart-bar"></canvas>
+        </div>
       </div>
-    </section>
+    </div>
 
-    <footer>
-      Grounded in research from Evercore Wealth Management &amp; Evercore ISI (<em>Tax Loss Tacticians</em>, Julian Emanuel / Jon Kropf), J.P. Morgan Private Bank, and Dividend.com. 
-    </footer>
+    <div style="margin-top: var(--space-xl);">
+      <h2>Evercore Strategy Architecture &amp; Research Basis</h2>
+      <div class="methodology-grid">
+        <div class="method-block">
+          <div class="method-num">01 · Evercore ISI Recovery Screen</div>
+          <h3>"Tax Loss Tacticians" BUY Strategy</h3>
+          <p>Julian Emanuel's Evercore ISI team targets bottom-quintile YTD laggards artificially depressed by late-year tax-loss selling. Filtering for positive Free Cash Flow and buybacks identifies high-quality turnarounds (e.g., Fiserv <code>FI</code>, Reddit <code>RDDT</code>, Alnylam <code>ALNY</code>, Pfizer <code>PFE</code>, UPS <code>UPS</code>) positioned for a January snap-back rally.</p>
+        </div>
+        <div class="method-block">
+          <div class="method-num">02 · Michael O'Higgins Modernization</div>
+          <h3>High-Cap &amp; EV Dogs of the Dow</h3>
+          <p>Expands traditional 10-stock DJIA high-yield screening across a mega-cap universe (EV &ge; $50B). Evaluating Enterprise Value alongside Market Cap incorporates net debt into the capital structure evaluation while prioritizing top cash generation.</p>
+        </div>
+        <div class="method-block">
+          <div class="method-num">03 · Capital Reallocation Engine</div>
+          <h3>Growth Target Redeployment</h3>
+          <p>Direct Indexing tax-loss harvesting builds tax-sheltered loss reserves to offset realized gains across the portfolio, permitting capital to be redeployed into high-conviction growth engines like <strong>NVIDIA (NVDA)</strong> without tax drag.</p>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
     // =========================================================================
-    // 1. DATASET (50 Mega-Cap Equities with Real-World Benchmarks & Fallbacks)
+    // MODEL UNIVERSE BASELINE DATA (Fallback if data.json is not present)
     // =========================================================================
     const RAW_STOCKS = [
-      // Evercore Tacticians & Key Laggards
-      { ticker: 'FI', name: 'Fiserv Inc', sector: 'Financials', djia: false, mcap: 118.4, ev: 142.0, price: 198.50, low52: 142.00, high52: 215.00, divYield: 0.00, fcfEv: 6.8, pnlPct: -18.4, tactician: true, subTicker: 'MA' },
-      { ticker: 'RDDT', name: 'Reddit Inc', sector: 'Communication Services', djia: false, mcap: 16.5, ev: 15.8, price: 97.20, low52: 45.00, high52: 110.00, divYield: 0.00, fcfEv: 4.2, pnlPct: -22.5, tactician: true, subTicker: 'SNAP' },
-      { ticker: 'ALNY', name: 'Alnylam Pharmaceuticals', sector: 'Health Care', djia: false, mcap: 32.8, ev: 34.1, price: 254.00, low52: 180.00, high52: 310.00, divYield: 0.00, fcfEv: 3.8, pnlPct: -15.8, tactician: true, subTicker: 'VRTX' },
-      { ticker: 'PFE', name: 'Pfizer Inc', sector: 'Health Care', djia: false, mcap: 146.2, ev: 198.4, price: 25.80, low52: 24.50, high52: 31.50, divYield: 6.51, fcfEv: 5.2, pnlPct: -19.8, tactician: true, subTicker: 'MRK' },
-      { ticker: 'UPS', name: 'United Parcel Service', sector: 'Industrials', djia: false, mcap: 108.4, ev: 126.2, price: 126.40, low52: 120.00, high52: 158.00, divYield: 5.16, fcfEv: 4.6, pnlPct: -17.3, tactician: true, subTicker: 'FDX' },
-      { ticker: 'DOW', name: 'Dow Inc', sector: 'Materials', djia: true, mcap: 36.4, ev: 52.1, price: 51.20, low52: 48.00, high52: 60.50, divYield: 5.47, fcfEv: 5.1, pnlPct: -14.2, tactician: true, subTicker: 'LYB' },
-      { ticker: 'VZ', name: 'Verizon Communications', sector: 'Communication Services', djia: true, mcap: 181.4, ev: 332.6, price: 43.10, low52: 38.50, high52: 45.50, divYield: 6.29, fcfEv: 5.8, pnlPct: -14.2, tactician: true, subTicker: 'T' },
-      { ticker: 'CVX', name: 'Chevron Corporation', sector: 'Energy', djia: true, mcap: 274.0, ev: 296.0, price: 148.50, low52: 138.00, high52: 172.00, divYield: 4.42, fcfEv: 6.1, pnlPct: -11.4, tactician: true, subTicker: 'XOM' },
-      
-      // High-Cap Dogs & Growth Destination
-      { ticker: 'NVDA', name: 'NVIDIA Corporation', sector: 'Information Technology', djia: true, mcap: 3340.0, ev: 3315.0, price: 136.20, low52: 45.00, high52: 140.76, divYield: 0.03, fcfEv: 2.1, pnlPct: 46.5, tactician: false, subTicker: 'AVGO' },
-      { ticker: 'MRK', name: 'Merck & Co Inc', sector: 'Health Care', djia: true, mcap: 248.2, ev: 276.5, price: 97.80, low52: 95.00, high52: 134.00, divYield: 3.31, fcfEv: 5.4, pnlPct: -18.5, tactician: true, subTicker: 'PFE' },
-      { ticker: 'AMGN', name: 'Amgen Inc', sector: 'Health Care', djia: true, mcap: 156.4, ev: 212.0, price: 289.40, low52: 260.00, high52: 330.00, divYield: 3.28, fcfEv: 5.2, pnlPct: 6.4, tactician: false, subTicker: 'GILD' },
-      { ticker: 'JNJ', name: 'Johnson & Johnson', sector: 'Health Care', djia: true, mcap: 378.0, ev: 394.2, price: 156.80, low52: 144.00, high52: 168.00, divYield: 3.24, fcfEv: 4.9, pnlPct: -6.2, tactician: false, subTicker: 'ABT' },
-      { ticker: 'KO', name: 'The Coca-Cola Company', sector: 'Consumer Staples', djia: true, mcap: 276.5, ev: 312.8, price: 64.10, low52: 57.00, high52: 73.50, divYield: 3.12, fcfEv: 3.4, pnlPct: 4.8, tactician: false, subTicker: 'PEP' },
-      { ticker: 'UNH', name: 'UnitedHealth Group', sector: 'Health Care', djia: true, mcap: 286.4, ev: 342.1, price: 312.50, low52: 300.00, high52: 600.00, divYield: 2.82, fcfEv: 5.9, pnlPct: -24.6, tactician: true, subTicker: 'ELV' },
-      { ticker: 'MCD', name: 'McDonald's Corporation', sector: 'Consumer Discretionary', djia: true, mcap: 212.0, ev: 262.4, price: 294.20, low52: 245.00, high52: 315.00, divYield: 2.56, fcfEv: 3.1, pnlPct: 5.1, tactician: false, subTicker: 'YUM' },
-      { ticker: 'HD', name: 'The Home Depot Inc', sector: 'Consumer Discretionary', djia: true, mcap: 384.2, ev: 436.0, price: 387.40, low52: 325.00, high52: 420.00, divYield: 2.52, fcfEv: 4.1, pnlPct: 8.2, tactician: false, subTicker: 'LOW' },
-      { ticker: 'NKE', name: 'Nike Inc', sector: 'Consumer Discretionary', djia: true, mcap: 96.4, ev: 101.2, price: 64.20, low52: 60.00, high52: 98.00, divYield: 2.51, fcfEv: 3.7, pnlPct: -22.8, tactician: true, subTicker: 'LULU' },
-      { ticker: 'CSCO', name: 'Cisco Systems Inc', sector: 'Information Technology', djia: true, mcap: 232.0, ev: 244.6, price: 58.40, low52: 46.00, high52: 60.00, divYield: 2.74, fcfEv: 5.6, pnlPct: 11.2, tactician: false, subTicker: 'ANET' },
-      { ticker: 'JPM', name: 'JPMorgan Chase & Co', sector: 'Financials', djia: true, mcap: 672.0, ev: 690.4, price: 239.50, low52: 165.00, high52: 248.00, divYield: 2.09, fcfEv: 4.8, pnlPct: 26.4, tactician: false, subTicker: 'BAC' },
-      { ticker: 'AAPL', name: 'Apple Inc', sector: 'Information Technology', djia: true, mcap: 3480.0, ev: 3512.0, price: 229.80, low52: 165.00, high52: 237.00, divYield: 0.44, fcfEv: 3.1, pnlPct: 24.8, tactician: false, subTicker: 'MSFT' }
+      { ticker: 'FI', name: 'Fiserv Inc', sector: 'Financials', djia: false, mcap: 112.4, ev: 134.2, price: 198.50, low52: 145.0, high52: 215.0, divYield: 0.00, fcfEv: 6.8, buybackYield: 3.4, pnlPct: -14.2, shares: 500, subTicker: 'SQ', tactician: true },
+      { ticker: 'RDDT', name: 'Reddit Inc', sector: 'Communication Services', djia: false, mcap: 16.8, ev: 15.9, price: 97.40, low52: 45.0, high52: 110.0, divYield: 0.00, fcfEv: 4.2, buybackYield: 0.0, pnlPct: -11.5, shares: 800, subTicker: 'PINS', tactician: true },
+      { ticker: 'ALNY', name: 'Alnylam Pharmaceuticals', sector: 'Health Care', djia: false, mcap: 32.4, ev: 31.8, price: 254.20, low52: 180.0, high52: 310.0, divYield: 0.00, fcfEv: 3.8, buybackYield: 0.0, pnlPct: -18.0, shares: 350, subTicker: 'BIIB', tactician: true },
+      { ticker: 'VZ', name: 'Verizon Communications', sector: 'Communication Services', djia: true, mcap: 181.4, ev: 332.6, price: 43.10, low52: 38.0, high52: 45.5, divYield: 6.29, fcfEv: 5.8, buybackYield: 0.4, pnlPct: -12.4, shares: 1800, subTicker: 'T', tactician: true },
+      { ticker: 'CVX', name: 'Chevron Corporation', sector: 'Energy', djia: true, mcap: 274.0, ev: 296.0, price: 148.50, low52: 135.0, high52: 172.0, divYield: 4.42, fcfEv: 6.1, buybackYield: 3.4, pnlPct: -11.4, shares: 650, subTicker: 'XOM', tactician: false },
+      { ticker: 'PFE', name: 'Pfizer Inc', sector: 'Health Care', djia: false, mcap: 146.2, ev: 198.4, price: 25.80, low52: 24.5, high52: 32.0, divYield: 6.51, fcfEv: 5.2, buybackYield: 0.0, pnlPct: -19.8, shares: 2600, subTicker: 'MRK', tactician: true },
+      { ticker: 'DOW', name: 'Dow Inc', sector: 'Materials', djia: true, mcap: 36.4, ev: 49.2, price: 51.20, low52: 46.0, high52: 60.0, divYield: 5.47, fcfEv: 5.6, buybackYield: 1.2, pnlPct: -14.6, shares: 1400, subTicker: 'LYB', tactician: true },
+      { ticker: 'UPS', name: 'United Parcel Service', sector: 'Industrials', djia: false, mcap: 108.4, ev: 126.2, price: 126.40, low52: 120.0, high52: 160.0, divYield: 5.16, fcfEv: 4.6, buybackYield: 0.6, pnlPct: -17.3, shares: 620, subTicker: 'FDX', tactician: true },
+      { ticker: 'MRK', name: 'Merck & Co Inc', sector: 'Health Care', djia: true, mcap: 248.2, ev: 276.5, price: 97.80, low52: 95.0, high52: 134.0, divYield: 3.31, fcfEv: 5.4, buybackYield: 1.2, pnlPct: -18.5, shares: 820, subTicker: 'PFE', tactician: false },
+      { ticker: 'JNJ', name: 'Johnson & Johnson', sector: 'Health Care', djia: true, mcap: 378.0, ev: 394.2, price: 156.80, low52: 144.0, high52: 168.0, divYield: 3.24, fcfEv: 4.9, buybackYield: 1.4, pnlPct: -6.2, shares: 540, subTicker: 'ABT', tactician: false },
+      { ticker: 'KO', name: 'The Coca-Cola Company', sector: 'Consumer Staples', djia: true, mcap: 276.5, ev: 312.8, price: 64.10, low52: 58.0, high52: 73.0, divYield: 3.12, fcfEv: 3.4, buybackYield: 0.9, pnlPct: 4.8, shares: 1100, subTicker: 'PEP', tactician: false },
+      { ticker: 'UNH', name: 'UnitedHealth Group', sector: 'Health Care', djia: true, mcap: 286.4, ev: 342.1, price: 312.50, low52: 290.0, high52: 600.0, divYield: 2.82, fcfEv: 5.9, buybackYield: 1.9, pnlPct: -24.6, shares: 310, subTicker: 'ELV', tactician: true },
+      { ticker: 'NVDA', name: 'NVIDIA Corporation', sector: 'Information Technology', djia: true, mcap: 3340.0, ev: 3315.0, price: 136.20, low52: 45.0, high52: 149.0, divYield: 0.03, fcfEv: 2.1, buybackYield: 1.0, pnlPct: 46.5, shares: 760, subTicker: 'AVGO', tactician: false },
+      { ticker: 'AAPL', name: 'Apple Inc', sector: 'Information Technology', djia: true, mcap: 3480.0, ev: 3512.0, price: 229.80, low52: 165.0, high52: 237.0, divYield: 0.44, fcfEv: 3.1, buybackYield: 2.9, pnlPct: 24.8, shares: 480, subTicker: 'MSFT', tactician: false },
+      { ticker: 'MSFT', name: 'Microsoft Corporation', sector: 'Information Technology', djia: true, mcap: 3180.0, ev: 3198.0, price: 428.40, low52: 385.0, high52: 468.0, divYield: 0.78, fcfEv: 2.4, buybackYield: 0.7, pnlPct: 18.3, shares: 280, subTicker: 'ORCL', tactician: false },
+      { ticker: 'AMZN', name: 'Amazon.com Inc', sector: 'Consumer Discretionary', djia: true, mcap: 2280.0, ev: 2342.0, price: 216.40, low52: 145.0, high52: 220.0, divYield: 0.00, fcfEv: 2.3, buybackYield: 0.0, pnlPct: 29.4, shares: 440, subTicker: 'GOOGL', tactician: false },
+      { ticker: 'JPM', name: 'JPMorgan Chase & Co', sector: 'Financials', djia: true, mcap: 672.0, ev: 690.4, price: 239.50, low52: 168.0, high52: 248.0, divYield: 2.09, fcfEv: 4.8, buybackYield: 2.6, pnlPct: 26.4, shares: 350, subTicker: 'BAC', tactician: false },
+      { ticker: 'XOM', name: 'Exxon Mobil Corporation', sector: 'Energy', djia: false, mcap: 512.0, ev: 534.2, price: 116.40, low52: 98.0, high52: 126.0, divYield: 3.40, fcfEv: 6.6, buybackYield: 3.8, pnlPct: 7.8, shares: 680, subTicker: 'CVX', tactician: false }
     ];
 
-    // Compute derived scores and range positions
-    const STOCKS = RAW_STOCKS.map(s => {
-      const isDog = s.divYield >= 2.50;
-      const isTlh = s.pnlPct <= -5.0;
-      let qual = 'mon';
-      if (isDog && isTlh) qual = 'dual';
-      else if (isDog) qual = 'dog';
-      else if (isTlh) qual = 'tlh';
-
-      // 52-week position percentage (0 to 100%)
-      const rangeSpan = Math.max(1, s.high52 - s.low52);
-      const rangePos = Math.max(0, Math.min(100, ((s.price - s.low52) / rangeSpan) * 100));
-      
-      const mktVal = s.price * 1000;
-      const pnlDollar = mktVal * (s.pnlPct / 100);
-      const harvestScore = Math.max(5, Math.min(99, Math.round(
-        (s.pnlPct < 0 ? Math.abs(s.pnlPct) * 1.8 : 0) + (s.tactician ? 25 : 0) + (isDog ? s.divYield * 2.5 : 0)
-      )));
-
-      // Tactician Score for BUY ranking (highest recovery upside first)
-      const tacticianScore = Math.round(
-        (s.tactician ? 50 : 0) + (s.pnlPct < 0 ? Math.abs(s.pnlPct) * 1.5 : 0) + (s.fcfEv * 2.5) + (s.divYield * 2.0)
-      );
-
-      return {
-        ...s,
-        qual,
-        rangePos,
-        mktVal,
-        pnlDollar,
-        harvestScore,
-        tacticianScore
-      };
-    });
-
-    // App State
-    const state = {
-      rankBy: 'tactician',
-      cutoff: 20,
-      reinvestTarget: 'NVDA',
+    let STOCKS = [];
+    let appState = {
+      topX: 10,
+      qualFilter: 'tactician',
+      minMcap: 50,
       searchQuery: '',
       sortCol: 'tactician',
-      sortDir: 'desc'
+      sortDir: 'desc',
+      reinvestTarget: 'NVDA'
     };
 
+    let scatterChartInstance = null;
+    let barChartInstance = null;
+
+    // Setup Global Floating Tooltip
     function setupGlobalTooltipSystem() {
-      const tipBox = document.getElementById('global-tooltip');
-      document.addEventListener('mouseover', e => {
-        const icon = e.target.closest('.info-icon');
-        if (icon && tipBox) {
-          tipBox.textContent = icon.getAttribute('data-tip');
-          tipBox.style.display = 'block';
+      const tooltipEl = document.getElementById('global-tooltip');
+      if (!tooltipEl) return;
+
+      document.addEventListener('mouseover', function (e) {
+        const infoDot = e.target.closest('[data-tooltip]');
+        if (infoDot) {
+          const text = infoDot.getAttribute('data-tooltip');
+          tooltipEl.textContent = text;
+          tooltipEl.classList.add('active');
+          const rect = infoDot.getBoundingClientRect();
+          let left = rect.left + window.scrollX - 110;
+          let top = rect.top + window.scrollY - 45;
+          if (left < 10) left = 10;
+          if (left + 260 > window.innerWidth) left = window.innerWidth - 270;
+          if (top < 10) top = rect.bottom + window.scrollY + 8;
+          tooltipEl.style.left = left + 'px';
+          tooltipEl.style.top = top + 'px';
         }
       });
-      document.addEventListener('mousemove', e => {
-        if (tipBox && tipBox.style.display === 'block') {
-          tipBox.style.left = (e.clientX + 12) + 'px';
-          tipBox.style.top = (e.clientY + 12) + 'px';
+
+      document.addEventListener('mouseout', function (e) {
+        if (e.target.closest('[data-tooltip]')) {
+          tooltipEl.classList.remove('active');
         }
       });
-      document.addEventListener('mouseout', e => {
-        const icon = e.target.closest('.info-icon');
-        if (icon && tipBox) {
-          tipBox.style.display = 'none';
+    }
+
+    function initStocksData(rawList) {
+      STOCKS = rawList.map(function (s) {
+        const mktVal = s.price * (s.shares || 500);
+        const pnlDollar = mktVal * (s.pnlPct / 100);
+        const isDog = s.divYield >= 2.50;
+        const isTlh = s.pnlPct <= -5.0;
+        const isTact = !!s.tactician;
+
+        let qual = 'mon';
+        if (isTact) qual = 'tact';
+        else if (isDog && isTlh) qual = 'dual';
+        else if (isDog) qual = 'dog';
+        else if (isTlh) qual = 'tlh';
+
+        const low = s.low52 || (s.price * 0.8);
+        const high = s.high52 || (s.price * 1.25);
+        const rangeSpan = high - low;
+        const rangePos = rangeSpan > 0 ? Math.max(0, Math.min(100, ((s.price - low) / rangeSpan) * 100)) : 50;
+
+        const harvestScore = Math.max(5, Math.min(99, Math.round(
+          (s.pnlPct < 0 ? Math.abs(s.pnlPct) * 1.8 : 0) + (isDog ? s.divYield * 2.5 : 0) + (isTact ? 25 : 0)
+        )));
+
+        return {
+          ticker: s.ticker,
+          name: s.name,
+          sector: s.sector,
+          djia: !!s.djia,
+          mcap: s.mcap,
+          ev: s.ev,
+          price: s.price,
+          low52: low,
+          high52: high,
+          rangePos: rangePos,
+          divYield: s.divYield,
+          fcfEv: s.fcfEv,
+          pnlPct: s.pnlPct,
+          pnlDollar: pnlDollar,
+          harvestScore: harvestScore,
+          qual: qual,
+          tactician: isTact,
+          subTicker: s.subTicker || 'SPY',
+          reinvestTarget: appState.reinvestTarget
+        };
+      });
+    }
+
+    function getFilteredRows() {
+      return STOCKS.filter(function (s) {
+        if (s.mcap < appState.minMcap) return false;
+
+        if (appState.qualFilter === 'tactician' && !s.tactician) return false;
+        if (appState.qualFilter === 'dual' && s.qual !== 'dual') return false;
+        if (appState.qualFilter === 'dog' && !(s.divYield >= 2.50)) return false;
+        if (appState.qualFilter === 'tlh' && !(s.pnlPct <= -5.0)) return false;
+
+        if (appState.searchQuery) {
+          const q = appState.searchQuery.toLowerCase();
+          const matchTicker = s.ticker.toLowerCase().includes(q);
+          const matchName = s.name.toLowerCase().includes(q);
+          const matchSector = s.sector.toLowerCase().includes(q);
+          if (!matchTicker && !matchName && !matchSector) return false;
         }
+        return true;
+      });
+    }
+
+    function sortRows(rows) {
+      const col = appState.sortCol;
+      const dir = appState.sortDir === 'asc' ? 1 : -1;
+
+      return rows.slice().sort(function (a, b) {
+        let valA = a[col];
+        let valB = b[col];
+        if (typeof valA === 'boolean') valA = valA ? 1 : 0;
+        if (typeof valB === 'boolean') valB = valB ? 1 : 0;
+        if (typeof valA === 'string') valA = valA.toLowerCase();
+        if (typeof valB === 'string') valB = valB.toLowerCase();
+
+        if (valA < valB) return -1 * dir;
+        if (valA > valB) return 1 * dir;
+        return 0;
       });
     }
 
     function toggleSort(col) {
-      if (state.sortCol === col) {
-        state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+      if (appState.sortCol === col) {
+        appState.sortDir = appState.sortDir === 'asc' ? 'desc' : 'asc';
       } else {
-        state.sortCol = col;
-        state.sortDir = (col === 'ticker' || col === 'qual') ? 'asc' : 'desc';
+        appState.sortCol = col;
+        appState.sortDir = (col === 'ticker' || col === 'qual') ? 'asc' : 'desc';
       }
-      renderTable();
+      renderAll();
     }
 
-    function setRankBy(val) { state.rankBy = val; state.sortCol = val === 'tactician' ? 'tactician' : val; renderTable(); }
-    function setCutoff(val) { state.cutoff = parseInt(val, 10); renderTable(); }
-    function setReinvestTarget(val) {
-      state.reinvestTarget = val;
-      document.getElementById('reinvest-target-label').textContent = val;
-      renderTable();
-    }
-    function setSearchQuery(val) { state.searchQuery = val.trim().toLowerCase(); renderTable(); }
+    function setTopX(val) { appState.topX = parseInt(val, 10); renderAll(); }
+    function setQualFilter(val) { appState.qualFilter = val; renderAll(); }
+    function setMinMcap(val) { appState.minMcap = parseFloat(val) || 0; renderAll(); }
+    function setSearchQuery(val) { appState.searchQuery = val.trim(); renderAll(); }
 
-    function applyPreset(name) {
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-      const btn = document.getElementById('btn-preset-' + name);
-      if (btn) btn.classList.add('active');
-
-      if (name === 'tacticians') {
-        state.rankBy = 'tactician'; state.sortCol = 'tactician'; state.sortDir = 'desc';
-      } else if (name === 'dogs') {
-        state.rankBy = 'divYield'; state.sortCol = 'divYield'; state.sortDir = 'desc';
-      } else if (name === 'dual') {
-        state.rankBy = 'harvestScore'; state.sortCol = 'harvestScore'; state.sortDir = 'desc';
-      } else {
-        state.rankBy = 'mcap'; state.sortCol = 'mcap'; state.sortDir = 'desc';
+    function applyPreset(preset) {
+      if (preset === 'tacticians') {
+        appState.qualFilter = 'tactician';
+        appState.sortCol = 'tactician';
+        appState.sortDir = 'desc';
+        appState.topX = 10;
+      } else if (preset === 'classicDogs') {
+        appState.qualFilter = 'dog';
+        appState.sortCol = 'divYield';
+        appState.sortDir = 'desc';
+        appState.topX = 10;
+      } else if (preset === 'tlhMax') {
+        appState.qualFilter = 'tlh';
+        appState.sortCol = 'harvestScore';
+        appState.sortDir = 'desc';
+        appState.topX = 10;
+      } else if (preset === 'all50') {
+        appState.qualFilter = 'all';
+        appState.topX = 50;
       }
-      renderTable();
+      document.getElementById('select-topx').value = appState.topX;
+      document.getElementById('select-qual').value = appState.qualFilter;
+      renderAll();
     }
 
-    function renderTable() {
-      let rows = [...STOCKS];
-
-      if (state.searchQuery) {
-        rows = rows.filter(s => s.ticker.toLowerCase().includes(state.searchQuery) || s.name.toLowerCase().includes(state.searchQuery));
-      }
-
-      // Sort
-      rows.sort((a, b) => {
-        let va = a[state.sortCol];
-        let vb = b[state.sortCol];
-        if (typeof va === 'boolean') { va = va ? 1 : 0; vb = vb ? 1 : 0; }
-        if (va < vb) return state.sortDir === 'asc' ? -1 : 1;
-        if (va > vb) return state.sortDir === 'asc' ? 1 : -1;
-        return 0;
-      });
-
-      const displayRows = rows.slice(0, state.cutoff);
+    function renderTable(rows) {
       const tbody = document.getElementById('screener-tbody');
-      const countMeta = document.getElementById('table-count-meta');
-      if (countMeta) countMeta.textContent = `Showing Top ${displayRows.length} of ${rows.length} qualifying equities`;
+      if (!tbody) return;
 
       // Update sort indicators
-      ['ticker', 'qual', 'price', 'rangePos', 'mcap', 'ev', 'divYield', 'fcfEv', 'pnlPct', 'pnlDollar', 'harvestScore', 'tactician'].forEach(col => {
+      ['ticker', 'qual', 'price', 'rangePos', 'mcap', 'ev', 'divYield', 'fcfEv', 'pnlPct', 'pnlDollar', 'harvestScore', 'tactician'].forEach(function (col) {
         const ind = document.getElementById('sort-' + col);
         if (ind) {
-          ind.textContent = state.sortCol === col ? (state.sortDir === 'asc' ? '▲' : '▼') : '';
+          ind.textContent = appState.sortCol === col ? (appState.sortDir === 'asc' ? '▲' : '▼') : '';
         }
       });
 
-      tbody.innerHTML = displayRows.map((s, idx) => {
-        const pnlCls = s.pnlPct < 0 ? 'pnl-neg' : 'pnl-pos';
-        const qualCls = 'qual-' + s.qual;
-        const qualLabel = s.qual === 'dual' ? 'Dual-Box' : (s.qual === 'dog' ? 'High-Cap Dog' : (s.qual === 'tlh' ? 'TLH Candidate' : 'Core'));
-        const tactBadge = s.tactician ? `<span class="tactician-badge">✓ BUY</span>` : `<span style="color:#888;">—</span>`;
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="15" style="text-align:center; padding:20px; color:var(--on-surface-variant);">No equities match active criteria.</td></tr>';
+        return;
+      }
+
+      const html = rows.map(function (s, idx) {
+        const pnlClass = s.pnlPct < 0 ? 'pnl-neg' : 'pnl-pos';
+        const djiaBadge = s.djia ? '<span style="font-size:9px; background:#14213d; color:#fff; padding:1px 3px; border-radius:2px; margin-left:3px;">DJIA</span>' : '';
+        
+        let qualTag = '<span class="qual-tag qual-mon">Core / Mon</span>';
+        if (s.qual === 'tact') qualTag = '<span class="qual-tag qual-tact">✓ Tactician BUY</span>';
+        else if (s.qual === 'dual') qualTag = '<span class="qual-tag qual-dual">Dual-Box</span>';
+        else if (s.qual === 'dog') qualTag = '<span class="qual-tag qual-dog">High-Cap Dog</span>';
+        else if (s.qual === 'tlh') qualTag = '<span class="qual-tag qual-tlh">TLH Loss</span>';
+
+        const rangeBarHtml = `
+          <div class="range-box">
+            <div class="range-track">
+              <div class="range-fill" style="width: ${s.rangePos.toFixed(0)}%;"></div>
+              <div class="range-pointer" style="left: ${s.rangePos.toFixed(0)}%;">▲</div>
+            </div>
+            <div class="range-sub">
+              <span>$${s.low52.toFixed(1)}</span>
+              <span>$${s.high52.toFixed(1)}</span>
+            </div>
+          </div>
+        `;
 
         return `<tr>
           <td class="num">${idx + 1}</td>
-          <td>
-            <strong>${s.ticker}</strong> ${s.djia ? '<span style="font-size:0.65rem; background:#ece5d4; padding:1px 4px; border-radius:2px;">DJIA</span>' : ''}
-            <div style="font-size:0.75rem; color:#666;">${s.name}</div>
-          </td>
-          <td><span class="qual-tag ${qualCls}">${qualLabel}</span></td>
+          <td><strong>${s.ticker}</strong> ${djiaBadge}<br><span style="font-size:0.7rem; color:var(--on-surface-variant);">${s.name}</span></td>
+          <td>${qualTag}</td>
           <td class="num"><strong>$${s.price.toFixed(2)}</strong></td>
-          <td>
-            <div class="range-box">
-              <div class="range-track">
-                <div class="range-fill" style="left:0; width:${s.rangePos.toFixed(0)}%;"></div>
-                <div class="range-pointer" style="left:${s.rangePos.toFixed(0)}%;">▲</div>
-              </div>
-              <div class="range-labels">
-                <span>$${s.low52.toFixed(0)}</span>
-                <span>$${s.high52.toFixed(0)}</span>
-              </div>
-            </div>
-          </td>
+          <td class="num">${rangeBarHtml}</td>
           <td class="num">$${s.mcap.toFixed(1)}B</td>
           <td class="num">$${s.ev.toFixed(1)}B</td>
           <td class="num"><strong>${s.divYield.toFixed(2)}%</strong></td>
           <td class="num">${s.fcfEv.toFixed(1)}%</td>
-          <td class="num ${pnlCls}">${s.pnlPct > 0 ? '+' : ''}${s.pnlPct.toFixed(1)}%</td>
-          <td class="num ${pnlCls}">${s.pnlDollar >= 0 ? '+' : ''}$${Math.round(s.pnlDollar).toLocaleString()}</td>
+          <td class="num ${pnlClass}">${s.pnlPct > 0 ? '+' : ''}${s.pnlPct.toFixed(1)}%</td>
+          <td class="num ${pnlClass}">${s.pnlDollar >= 0 ? '+' : ''}$${Math.abs(s.pnlDollar / 1000).toFixed(1)}k</td>
           <td class="num"><strong>${s.harvestScore}</strong></td>
-          <td>${tactBadge}</td>
-          <td><span style="font-size:0.75rem; color:var(--tertiary); font-weight:600;">→ ${s.subTicker}</span></td>
-          <td class="num"><strong style="color:var(--primary);">${state.reinvestTarget}</strong></td>
+          <td>${s.tactician ? '<span class="qual-tag qual-tact">✓ BUY</span>' : '<span style="color:#888;">Hold</span>'}</td>
+          <td>→ <strong>${s.subTicker}</strong></td>
+          <td class="num"><span style="color:#14213d; font-weight:700;">${s.reinvestTarget}</span></td>
         </tr>`;
       }).join('');
+
+      tbody.innerHTML = html;
     }
 
-    // Attempt to load live Yahoo Finance dataset (data.json) if available
-    async function loadLiveData() {
-      try {
-        const resp = await fetch('data.json');
-        if (resp.ok) {
-          const liveData = await resp.json();
-          if (Array.isArray(liveData) && liveData.length > 0) {
-            document.getElementById('sync-text').textContent = 'Live Yahoo Finance Sync';
-            document.getElementById('live-sync-badge').style.background = '#1b5e20';
+    function renderCharts(rows) {
+      if (typeof Chart === 'undefined') return;
+
+      const scatterEl = document.getElementById('chart-scatter');
+      if (scatterEl) {
+        const scatterData = rows.map(r => ({
+          x: r.pnlPct,
+          y: r.divYield,
+          r: Math.max(6, Math.min(18, Math.sqrt(r.ev) * 0.45)),
+          ticker: r.ticker
+        }));
+
+        if (scatterChartInstance) scatterChartInstance.destroy();
+        scatterChartInstance = new Chart(scatterEl, {
+          type: 'bubble',
+          data: {
+            datasets: [{
+              label: 'Screened Equities',
+              data: scatterData,
+              backgroundColor: 'rgba(20, 33, 61, 0.65)',
+              borderColor: '#14213d'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { title: { display: true, text: 'Drawdown / Unrealized P&L (%)' } },
+              y: { title: { display: true, text: 'Dividend Yield (%)' } }
+            }
           }
-        }
-      } catch(e) {
-        console.log('Using baseline benchmark data model.');
+        });
+      }
+
+      const barEl = document.getElementById('chart-bar');
+      if (barEl) {
+        const topBarRows = rows.slice(0, 10);
+        if (barChartInstance) barChartInstance.destroy();
+        barChartInstance = new Chart(barEl, {
+          type: 'bar',
+          data: {
+            labels: topBarRows.map(r => r.ticker),
+            datasets: [
+              { label: 'Dividend Yield (%)', data: topBarRows.map(r => r.divYield), backgroundColor: '#8a6a35' },
+              { label: 'FCF / EV Yield (%)', data: topBarRows.map(r => r.fcfEv), backgroundColor: '#2d5a4a' }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false
+          }
+        });
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+    function renderAll() {
+      const filtered = getFilteredRows();
+      const sorted = sortRows(filtered);
+      const displayRows = sorted.slice(0, appState.topX);
+      renderTable(displayRows);
+      renderCharts(displayRows);
+    }
+
+    // MAIN ASYNC INIT FUNCTION (PROPER ASYNC DECLARATION FIXES BROWSER SYNTAX ERROR)
+    async function initApp() {
       setupGlobalTooltipSystem();
-      renderTable();
-      loadLiveData();
-    });
+      initStocksData(RAW_STOCKS);
+
+      const syncBadge = document.getElementById('sync-badge');
+      const syncText = document.getElementById('sync-text');
+
+      // Attempt to fetch data.json exported from GitHub Actions python app
+      try {
+        const resp = await fetch('data.json');
+        if (resp.ok) {
+          const payload = await resp.json();
+          if (payload && Array.isArray(payload.stocks) && payload.stocks.length > 0) {
+            initStocksData(payload.stocks);
+            if (payload.reinvest_target) {
+              appState.reinvestTarget = payload.reinvest_target;
+            }
+            if (syncBadge && syncText) {
+              syncBadge.classList.add('live');
+              syncText.textContent = 'Sync: Live Yahoo Finance (data.json)';
+            }
+          }
+        } else {
+          if (syncText) syncText.textContent = 'Sync: Local Benchmark Model';
+        }
+      } catch (e) {
+        if (syncText) syncText.textContent = 'Sync: Local Benchmark Model';
+      }
+
+      renderAll();
+
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
