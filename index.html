@@ -151,8 +151,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: 12px;
+      padding: 6px 12px;
+      border-radius: 14px;
       font-size: 0.75rem;
       font-weight: 600;
       background: rgba(255,255,255,0.12);
@@ -556,7 +556,7 @@
     let scatterChartInstance = null;
     let barChartInstance = null;
 
-    // Setup Global Floating Tooltip
+    // Setup Global Floating Tooltip System
     function setupGlobalTooltipSystem() {
       const tooltipEl = document.getElementById('global-tooltip');
       if (!tooltipEl) return;
@@ -587,11 +587,17 @@
 
     function initStocksData(rawList) {
       STOCKS = rawList.map(function (s) {
-        const mktVal = s.price * (s.shares || 500);
-        const pnlDollar = mktVal * (s.pnlPct / 100);
-        const isDog = s.divYield >= 2.50;
-        const isTlh = s.pnlPct <= -5.0;
-        const isTact = !!s.tactician;
+        const price = typeof s.current_price === 'number' ? s.current_price : (s.price || 100.0);
+        const divYieldPct = typeof s.dividend_yield === 'number' ? (s.dividend_yield > 1.0 ? s.dividend_yield : s.dividend_yield * 100) : (s.divYield || 0.0);
+        const pnlPctVal = typeof s.unrealized_change_pct === 'number' ? (Math.abs(s.unrealized_change_pct) < 1.0 ? s.unrealized_change_pct * 100 : s.unrealized_change_pct) : (s.pnlPct || 0.0);
+        const mcapVal = typeof s.market_cap === 'number' ? (s.market_cap > 1e6 ? s.market_cap / 1e9 : s.market_cap) : (s.mcap || 100.0);
+        const evVal = typeof s.enterprise_value === 'number' ? (s.enterprise_value > 1e6 ? s.enterprise_value / 1e9 : s.enterprise_value) : (s.ev || mcapVal);
+        
+        const mktVal = price * (s.shares || 500);
+        const pnlDollar = mktVal * (pnlPctVal / 100);
+        const isDog = divYieldPct >= 2.50;
+        const isTlh = pnlPctVal <= -5.0;
+        const isTact = !!(s.tactician_buy_qualified || s.tactician);
 
         let qual = 'mon';
         if (isTact) qual = 'tact';
@@ -599,34 +605,34 @@
         else if (isDog) qual = 'dog';
         else if (isTlh) qual = 'tlh';
 
-        const low = s.low52 || (s.price * 0.8);
-        const high = s.high52 || (s.price * 1.25);
+        const low = s.low_52 || s.low52 || (price * 0.8);
+        const high = s.high_52 || s.high52 || (price * 1.25);
         const rangeSpan = high - low;
-        const rangePos = rangeSpan > 0 ? Math.max(0, Math.min(100, ((s.price - low) / rangeSpan) * 100)) : 50;
+        const rangePos = rangeSpan > 0 ? Math.max(0, Math.min(100, ((price - low) / rangeSpan) * 100)) : 50;
 
         const harvestScore = Math.max(5, Math.min(99, Math.round(
-          (s.pnlPct < 0 ? Math.abs(s.pnlPct) * 1.8 : 0) + (isDog ? s.divYield * 2.5 : 0) + (isTact ? 25 : 0)
+          (pnlPctVal < 0 ? Math.abs(pnlPctVal) * 1.8 : 0) + (isDog ? divYieldPct * 2.5 : 0) + (isTact ? 25 : 0)
         )));
 
         return {
           ticker: s.ticker,
-          name: s.name,
-          sector: s.sector,
+          name: s.company_name || s.name || (s.ticker + ' Corp'),
+          sector: s.sector || 'Equities',
           djia: !!s.djia,
-          mcap: s.mcap,
-          ev: s.ev,
-          price: s.price,
+          mcap: mcapVal,
+          ev: evVal,
+          price: price,
           low52: low,
           high52: high,
           rangePos: rangePos,
-          divYield: s.divYield,
-          fcfEv: s.fcfEv,
-          pnlPct: s.pnlPct,
+          divYield: divYieldPct,
+          fcfEv: typeof s.fcf_ev === 'number' ? s.fcf_ev : (s.fcfEv || 4.0),
+          pnlPct: pnlPctVal,
           pnlDollar: pnlDollar,
           harvestScore: harvestScore,
           qual: qual,
           tactician: isTact,
-          subTicker: s.subTicker || 'SPY',
+          subTicker: s.replacement_asset || s.subTicker || 'SPY',
           reinvestTarget: appState.reinvestTarget
         };
       });
@@ -835,7 +841,7 @@
       renderCharts(displayRows);
     }
 
-    // MAIN ASYNC INIT FUNCTION (PROPER ASYNC DECLARATION FIXES BROWSER SYNTAX ERROR)
+    // MAIN ASYNC INIT FUNCTION
     async function initApp() {
       setupGlobalTooltipSystem();
       initStocksData(RAW_STOCKS);
@@ -853,9 +859,10 @@
             if (payload.reinvest_target) {
               appState.reinvestTarget = payload.reinvest_target;
             }
+            const updatedTime = payload.updated_at ? payload.updated_at.split(' ')[0] : 'Live';
             if (syncBadge && syncText) {
               syncBadge.classList.add('live');
-              syncText.textContent = 'Sync: Live Yahoo Finance (data.json)';
+              syncText.textContent = `Sync: Yahoo Finance (${updatedTime})`;
             }
           }
         } else {
