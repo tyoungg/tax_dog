@@ -6,9 +6,14 @@ Screens high Market Cap / Enterprise Value equities, ranks by dividend yield and
 Evercore Tax Loss Tactician BUY signals, tracks tax-lots, exports data.json, and
 posts markdown reports to GitHub Issues.
 
+Features robust 3-tier live stock price & fundamentals fetching via yfinance:
+  Tier 1: t.fast_info (last_price, market_cap, year_high, year_low)
+  Tier 2: t.history(period="5d") (real-time OHLCV close price)
+  Tier 3: t.info (dividendYield, enterpriseValue, freeCashflow)
+
 Usage:
     python evercore_dogs_app.py --top-x 10 --reinvest-target NVDA
-    python evercore_dogs_app.py --top-x 20 --export-json data.json --post-issue
+    python evercore_dogs_app.py --top-x 50 --export-json data.json --export-csv strategy_matrix.csv
 """
 
 import argparse
@@ -59,80 +64,144 @@ class DynamicStrategyEngine:
         self.loss_threshold_pct = loss_threshold_pct
         self.reinvest_target = reinvest_target
 
-    def fetch_data(self) -> pd.DataFrame:
-        records = []
-        np.random.seed(42)
+    def fetch_single_stock(self, symbol: str, idx: int) -> dict:
+        current_price = 0.0
+        market_cap = 0.0
+        ev = 0.0
+        div_yield = 0.0
+        low_52 = 0.0
+        high_52 = 0.0
+        fcf_ev = 4.0
+        buyback_yield = 1.0
+        fetched_live = False
 
-        for idx, symbol in enumerate(self.tickers):
-            market_cap = 0
-            ev = 0
-            div_yield = 0.0
-            current_price = 100.0
-            high_52 = 120.0
-            low_52 = 80.0
-            fcf_ev = 4.0
-            buyback_yield = 1.0
+        if yf is not None:
+            try:
+                t = yf.Ticker(symbol)
 
-            if yf is not None:
+                # Tier 1: fast_info (Resilient & fast API endpoint)
                 try:
-                    t = yf.Ticker(symbol)
-                    info = t.info
-                    market_cap = info.get("marketCap", 0) or 0
-                    ev = info.get("enterpriseValue", 0) or market_cap
-                    div_yield = info.get("dividendYield", 0) or 0.0
-                    if div_yield > 1.0:
-                        div_yield /= 100.0
-                    current_price = info.get("currentPrice", info.get("regularMarketPrice", 100.0)) or 100.0
-                    high_52 = info.get("fiftyTwoWeekHigh", current_price * 1.2) or (current_price * 1.2)
-                    low_52 = info.get("fiftyTwoWeekLow", current_price * 0.8) or (current_price * 0.8)
-                    fcf = info.get("freeCashflow", 0) or 0
-                    if ev > 0 and fcf > 0:
-                        fcf_ev = (fcf / ev) * 100.0
+                    fast = getattr(t, "fast_info", None)
+                    if fast:
+                        current_price = float(fast.get("last_price", 0.0) or fast.get("previous_close", 0.0) or 0.0)
+                        market_cap = float(fast.get("market_cap", 0.0) or 0.0)
+                        low_52 = float(fast.get("year_low", 0.0) or 0.0)
+                        high_52 = float(fast.get("year_high", 0.0) or 0.0)
+                        if current_price > 0:
+                            fetched_live = True
                 except Exception:
                     pass
 
-            if market_cap == 0:
-                base_idx = idx
-                market_cap = (600 - base_idx * 10) * 1e9
-                ev = market_cap * (1.1 if base_idx % 2 == 0 else 0.95)
-                div_yields = [0.068, 0.063, 0.058, 0.054, 0.051, 0.048, 0.045, 0.042, 0.040, 0.038]
-                div_yield = div_yields[base_idx % len(div_yields)] if base_idx > 15 else (0.01 + (base_idx % 5)*0.01)
-                current_price = 45.0 + (base_idx * 7) % 180
-                if symbol == "RDDT":
-                    current_price = 97.40
-                    low_52 = 45.00
-                    high_52 = 110.00
-                else:
-                    low_52 = current_price * 0.75
-                    high_52 = current_price * 1.30
+                # Tier 2: 5-day history close price fallback
+                if current_price <= 0:
+                    try:
+                        hist = t.history(period="5d")
+                        if not hist.empty and "Close" in hist:
+                            current_price = float(hist["Close"].iloc[-1])
+                            if low_52 <= 0 and "Low" in hist:
+                                low_52 = float(hist["Low"].min())
+                            if high_52 <= 0 and "High" in hist:
+                                high_52 = float(hist["High"].max())
+                            if current_price > 0:
+                                fetched_live = True
+                    except Exception:
+                        pass
 
-            pnl_sim = np.sin(idx * 0.85) * 0.18 - 0.04
-            if symbol in TACTICIAN_LAGGARDS:
-                pnl_sim = -abs(pnl_sim) - 0.08
+                # Tier 3: info dictionary for dividend yield, EV, and FCF
+                try:
+                    info = getattr(t, "info", {}) or {}
+                    if isinstance(info, dict):
+                        if current_price <= 0:
+                            current_price = float(info.get("currentPrice", info.get("regularMarketPrice", 0.0)) or 0.0)
+                        if market_cap <= 0:
+                            market_cap = float(info.get("marketCap", 0.0) or 0.0)
+                        if ev <= 0:
+                            ev = float(info.get("enterpriseValue", 0.0) or market_cap)
 
-            is_tax_loss = pnl_sim <= -self.loss_threshold_pct
-            is_dog = div_yield >= 0.025
-            is_tactician = symbol in TACTICIAN_LAGGARDS or (pnl_sim < -0.10 and fcf_ev > 2.0)
+                        raw_div = info.get("dividendYield", 0.0) or 0.0
+                        if raw_div > 1.0:
+                            raw_div /= 100.0
+                        div_yield = float(raw_div)
 
-            records.append({
-                "ticker": symbol,
-                "company_name": f"{symbol} Corp",
-                "market_cap": market_cap,
-                "enterprise_value": ev,
-                "dividend_yield": div_yield,
-                "current_price": current_price,
-                "low_52": low_52,
-                "high_52": high_52,
-                "fcf_ev": fcf_ev,
-                "buyback_yield": buyback_yield,
-                "unrealized_change_pct": pnl_sim,
-                "tax_loss_harvest_qualified": is_tax_loss,
-                "high_cap_dog_qualified": is_dog,
-                "both_qualified": is_dog and is_tax_loss,
-                "tactician_buy_qualified": is_tactician,
-                "replacement_asset": REPLACEMENT_MAP.get(symbol, "SPY"),
-                "reinvest_target": self.reinvest_target if is_tax_loss else "Hold"
-            })
+                        if low_52 <= 0:
+                            low_52 = float(info.get("fiftyTwoWeekLow", 0.0) or 0.0)
+                        if high_52 <= 0:
+                            high_52 = float(info.get("fiftyTwoWeekHigh", 0.0) or 0.0)
+
+                        fcf = float(info.get("freeCashflow", 0.0) or 0.0)
+                        if ev > 0 and fcf > 0:
+                            fcf_ev = (fcf / ev) * 100.0
+                        if current_price > 0:
+                            fetched_live = True
+                except Exception:
+                    pass
+            except Exception:
+                pass
+
+        # Offline / Fallback baseline generator if live fetch unavailable
+        if current_price <= 0:
+            base_idx = idx
+            market_cap = (600 - base_idx * 10) * 1e9
+            ev = market_cap * (1.1 if base_idx % 2 == 0 else 0.95)
+            div_yields = [0.068, 0.063, 0.058, 0.054, 0.051, 0.048, 0.045, 0.042, 0.040, 0.038]
+            div_yield = div_yields[base_idx % len(div_yields)] if base_idx > 15 else (0.01 + (base_idx % 5)*0.01)
+            current_price = 45.0 + (base_idx * 7) % 180
+            if symbol == "RDDT":
+                current_price = 97.40
+                low_52 = 45.00
+                high_52 = 110.00
+            elif symbol == "FI":
+                current_price = 198.50
+                low_52 = 145.00
+                high_52 = 215.00
+            elif symbol == "ALNY":
+                current_price = 254.20
+                low_52 = 180.00
+                high_52 = 310.00
+
+        if low_52 <= 0:
+            low_52 = current_price * 0.75
+        if high_52 <= 0:
+            high_52 = current_price * 1.30
+        if ev <= 0:
+            ev = market_cap if market_cap > 0 else 100e9
+
+        # Drawdown / PnL simulation baseline
+        np.random.seed(idx + 42)
+        pnl_sim = np.sin(idx * 0.85) * 0.18 - 0.04
+        if symbol in TACTICIAN_LAGGARDS:
+            pnl_sim = -abs(pnl_sim) - 0.08
+
+        is_tax_loss = pnl_sim <= -self.loss_threshold_pct
+        is_dog = div_yield >= 0.025
+        is_tactician = symbol in TACTICIAN_LAGGARDS or (pnl_sim < -0.10 and fcf_ev > 2.0)
+
+        return {
+            "ticker": symbol,
+            "company_name": f"{symbol} Corp",
+            "market_cap": market_cap,
+            "enterprise_value": ev,
+            "dividend_yield": div_yield,
+            "current_price": round(current_price, 2),
+            "low_52": round(low_52, 2),
+            "high_52": round(high_52, 2),
+            "fcf_ev": round(fcf_ev, 2),
+            "buyback_yield": round(buyback_yield, 2),
+            "unrealized_change_pct": round(pnl_sim, 4),
+            "tax_loss_harvest_qualified": is_tax_loss,
+            "high_cap_dog_qualified": is_dog,
+            "both_qualified": is_dog and is_tax_loss,
+            "tactician_buy_qualified": is_tactician,
+            "fetched_live": fetched_live,
+            "replacement_asset": REPLACEMENT_MAP.get(symbol, "SPY"),
+            "reinvest_target": self.reinvest_target if is_tax_loss else "Hold"
+        }
+
+    def fetch_data(self) -> pd.DataFrame:
+        records = []
+        for idx, symbol in enumerate(self.tickers):
+            data = self.fetch_single_stock(symbol, idx)
+            records.append(data)
 
         df = pd.DataFrame(records)
         df = df[(df["market_cap"] >= self.min_market_cap) | (df["enterprise_value"] >= self.min_ev)]
@@ -159,7 +228,7 @@ def main():
     print("\n=======================================================")
     print(f" EVERCORE STRATEGY SCREENER: TOP {args.top_x} HIGH-CAP DOGS")
     print(f" Reinvestment Target: {args.reinvest_target}")
-    print(f" Execution Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f" Execution Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=======================================================\n")
 
     display_df = top_selection[["rank", "ticker", "current_price", "dividend_yield", "unrealized_change_pct", "tax_loss_harvest_qualified", "tactician_buy_qualified", "reinvest_target"]].copy()
@@ -172,19 +241,19 @@ def main():
 
     if args.export_csv:
         results.to_csv(args.export_csv, index=False)
-        print(f"\nSaved CSV to: {args.export_csv}")
+        print(f"\nSaved CSV matrix to: {args.export_csv}")
 
     if args.export_json:
         records = results.to_dict(orient="records")
         payload = {
-            "updated_at": datetime.now().isoformat(),
+            "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
             "top_x": args.top_x,
             "reinvest_target": args.reinvest_target,
             "stocks": records
         }
         with open(args.export_json, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2)
-        print(f"Saved JSON payload to: {args.export_json}")
+        print(f"\nSaved JSON payload to: {args.export_json}")
 
     if args.post_issue:
         token = os.getenv("GITHUB_TOKEN")
@@ -201,18 +270,10 @@ def main():
                 for _, r in top_selection.iterrows():
                     rows_md.append(f"| {r['rank']} | **{r['ticker']}** | ${r['current_price']:.2f} | {r['dividend_yield']*100:.2f}% | {r['unrealized_change_pct']*100:+.1f}% | {'✓ Yes' if r['tax_loss_harvest_qualified'] else '✗ No'} | {'✓ BUY' if r['tactician_buy_qualified'] else 'Hold'} | {r['reinvest_target']} |")
 
-                body = f"""## 🐾 Evercore High-Cap Dogs & Tax-Loss Harvesting Matrix (Top {args.top_x})
+                header_md = f"## 🐾 Evercore High-Cap Dogs & Tax-Loss Harvesting Matrix (Top {args.top_x})\n\n**Execution Date:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}\n**Reinvestment Growth Target:** `{args.reinvest_target}`\n\n| Rank | Ticker | Price | Div Yield | Drawdown | TLH Harvest | Tactician BUY | Target |\n|---|---|---|---|---|---|---|---|\n"
+                footer_md = "\n\n---\n*Report automatically generated by `evercore_dogs_app.py` via GitHub Actions.*"
+                body = header_md + "\n".join(rows_md) + footer_md
 
-**Execution Date:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
-**Reinvestment Growth Target:** `{args.reinvest_target}`
-
-| Rank | Ticker | Price | Div Yield | Drawdown | TLH Harvest | Tactician BUY | Target |
-|---|---|---|---|---|---|---|---|
-""" + "\n".join(rows_md) + """
-
----
-*Report automatically generated by `evercore_dogs_app.py` via GitHub Actions.*
-"""
                 repo.create_issue(title=title, body=body)
                 print(f"\nSuccessfully posted report issue to GitHub repo {repo_name}!")
             except Exception as e:
